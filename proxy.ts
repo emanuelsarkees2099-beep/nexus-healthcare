@@ -85,8 +85,18 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
+// Only run on routes that depend on the session. Running the Supabase
+// session check on every page and API request (including bot crawls of
+// ~19k clinic pages) used up Vercel's Fluid Active CPU allowance. The
+// browser client refreshes session cookies on its own elsewhere.
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
+    '/dashboard/:path*',
+    '/patient/:path*',
+    '/admin/:path*',
+    '/settings/:path*',
+    '/bookmarks/:path*',
+    '/login',
+    '/signup',
   ],
 }

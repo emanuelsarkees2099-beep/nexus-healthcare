@@ -10,6 +10,12 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ['/admin', '/api/', '/auth/callback', '/settings/'],
       },
+      {
+        // AI training / bulk scrapers: they send no visitors but crawl all
+        // ~19k clinic pages, which costs server CPU on every page render.
+        userAgent: ['GPTBot', 'ClaudeBot', 'CCBot', 'Bytespider', 'Amazonbot', 'meta-externalagent', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'anthropic-ai', 'cohere-ai'],
+        disallow: '/',
+      },
     ],
     // Two sitemaps: the ~30 static routes, and every individual clinic
     // detail page (18,900+ -- previously undiscoverable, see

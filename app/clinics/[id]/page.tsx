@@ -34,7 +34,10 @@ import type { Clinic } from '@/app/api/clinics/route'
 
 const BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'
 
-export const revalidate = 3600 // Matches the existing metadata fetch's revalidate window
+// Clinic listings change rarely. Rebuilding ~19k pages hourly for crawlers
+// was a major source of server CPU, so cache for 30 days. Matches the
+// fetch below.
+export const revalidate = 2592000
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -43,7 +46,7 @@ interface PageProps {
 async function getClinic(id: string): Promise<Clinic | null> {
   try {
     const res = await fetch(`${BASE}/api/clinics?id=${encodeURIComponent(id)}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 2592000 },
     })
     if (!res.ok) return null
     const json = await res.json() as { clinic?: Clinic }
