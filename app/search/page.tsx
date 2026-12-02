@@ -7,14 +7,13 @@ import AppShell from '@/components/AppShell'
 import EmergencyEscalation from '@/components/EmergencyEscalation'
 import { createClientClient } from '@/lib/auth-client'
 import { useI18n } from '@/components/I18nContext'
-import { detectIntent, isOpenNow } from '@/lib/search-utils'
-import type { SearchIntent } from '@/lib/search-utils'
+import { isOpenNow } from '@/lib/search-utils'
 import { computeMatchScore } from '@/lib/match-engine'
 import type { MatchInput, MatchScore } from '@/lib/match-engine'
 import {
   SearchNormal1, Location, CloseCircle, Hospital,
   Heart, Health, Eye, Profile,
-  InfoCircle, Map as MapIcon, RowVertical, Printer,
+  InfoCircle, Printer,
   Clock, Flash, ArrowRight, RefreshCircle, ShieldTick, Global,
   Filter, Message,
 } from 'iconsax-react'
@@ -22,9 +21,7 @@ import {
 import { SkeletonClinicCard, SKELETON_STYLES } from '@/components/ui/Skeleton'
 /* Typeahead: location suggestions from /api/places + canonical care categories */
 import TypeaheadList, { type TypeaheadItem } from '@/components/ui/TypeaheadList'
-import { suggestCare } from '@/lib/care-suggest'
 import MedicalDisclaimer from '@/components/MedicalDisclaimer'
-import ErrorBoundary from '@/components/ErrorBoundary'
 
 /* P2 — ClinicCard code-split: loads after the search input is interactive */
 const ClinicCard = dynamic_import(() => import('@/components/search/ClinicCard'), {
@@ -32,8 +29,6 @@ const ClinicCard = dynamic_import(() => import('@/components/search/ClinicCard')
   loading: () => <SkeletonClinicCard />,
 })
 
-/* P2 — ClinicMap code-split: Leaflet requires browser APIs */
-const ClinicMap = dynamic_import(() => import('@/components/ClinicMap'), { ssr: false })
 
 /* Phase 2.1 — MatchForm code-split (bottom-sheet, heavy) */
 const MatchForm = dynamic_import(() => import('@/components/search/MatchForm'), { ssr: false })
@@ -62,39 +57,6 @@ const RADIUS_OPTIONS = [
 ]
 
 
-
-/* ── Intent banner ────────────────────────────────────────────────── */
-function IntentBanner({ intent, onApplySpecialty }: { intent: SearchIntent; onApplySpecialty: (s: string) => void }) {
-  const items = []
-  if (intent.freeOnly)     items.push({ label: 'Showing free clinics only', color: 'var(--accent)' })
-  if (intent.openNow)      items.push({ label: 'Filtering to open right now', color: 'var(--green-pulse)' })
-  if (intent.language)     items.push({ label: `Looking for ${intent.language} speakers`, color: 'var(--violet)' })
-  if (intent.accessibility) items.push({ label: 'Filtering for accessible facilities', color: 'var(--amber)' })
-  if (intent.specialty)    items.push({ label: `Auto-selected: ${intent.specialty}`, color: 'var(--accent)' })
-  if (items.length === 0) return null
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap',
-      padding: '10px 14px', borderRadius: '10px',
-      background: 'rgba(79,142,240,0.04)', border: '1px solid rgba(79,142,240,0.12)',
-      marginBottom: '12px',
-    }}>
-      <Flash size={13} color="var(--accent)" />
-      <span style={{ fontSize: '12px', color: 'var(--text-2)', fontFamily: 'var(--font-inter)', fontWeight: 500 }}>
-        Smart search detected:
-      </span>
-      {items.map(item => (
-        <span key={item.label} style={{
-          fontSize: '11px', fontWeight: 600, color: item.color,
-          background: `${item.color}12`, border: `1px solid ${item.color}28`,
-          borderRadius: '100px', padding: '2px 9px', fontFamily: 'var(--font-inter)',
-        }}>
-          {item.label}
-        </span>
-      ))}
-    </div>
-  )
-}
 
 /* ── Main search component ────────────────────────────────────────── */
 
@@ -140,11 +102,8 @@ function SearchResults() {
   const [savedIds,      setSavedIds]      = useState<Set<string>>(new Set())
   const [savingId,      setSavingId]      = useState<string | null>(null)
   const [authToken,     setAuthToken]     = useState<string | null>(null)
-  const [viewMode,      setViewMode]      = useState<'list' | 'map'>('list')
-  const [geoCenter,     setGeoCenter]     = useState<{ lat: number; lng: number } | null>(null)
   const [savedCount,    setSavedCount]    = useState(0)
   const [openNowFilter, setOpenNowFilter] = useState(false)
-  const [intent,        setIntent]        = useState<SearchIntent>({})
   const [bridgeClinic,  setBridgeClinic]  = useState<string | null>(null)   // N5: insurance bridge toast
   const [visiblePage,   setVisiblePage]   = useState(1)                      // pagination
   const [showMatchForm, setShowMatchForm] = useState(false)                  // Phase 2.1: guided match form
@@ -162,17 +121,6 @@ function SearchResults() {
     language:  languageParam,
     insurance: insuranceParam,
   } : null
-
-  /* Detect intent from query */
-  useEffect(() => {
-    if (inputVal) {
-      const det = detectIntent(inputVal)
-      setIntent(det)
-      if (det.specialty && activeFilter === 'all') setActiveFilter(det.specialty)
-      if (det.openNow) setOpenNowFilter(true)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputVal])
 
   useEffect(() => { setInputVal(query) }, [query])
   useEffect(() => {
@@ -193,9 +141,6 @@ function SearchResults() {
   const [placeIdx,   setPlaceIdx]   = useState(-1)
   const placeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const [careItems, setCareItems] = useState<TypeaheadItem[]>([])
-  const [careOpen,  setCareOpen]  = useState(false)
-  const [careIdx,   setCareIdx]   = useState(-1)
 
   const onLocationInput = (val: string) => {
     handleLocationChange(val)
@@ -221,22 +166,6 @@ function SearchResults() {
     handleLocationChange(item.value)
     setPlaceOpen(false)
     setPlaceIdx(-1)
-  }
-
-  const onCareInput = (val: string) => {
-    setInputVal(val)
-    setCareIdx(-1)
-    const items: TypeaheadItem[] = suggestCare(val)
-      .filter(c => c.value.toLowerCase() !== val.trim().toLowerCase())
-      .map(c => ({ label: c.label, value: c.value, kind: 'care' as const }))
-    setCareItems(items)
-    setCareOpen(items.length > 0)
-  }
-
-  const pickCare = (item: TypeaheadItem) => {
-    setInputVal(item.value)
-    setCareOpen(false)
-    setCareIdx(-1)
   }
 
   /** Shared arrow/enter/escape handling. Returns true when consumed. */
@@ -296,7 +225,6 @@ function SearchResults() {
       setSource(data.source ?? '')
       setSourceCounts(data.sources ?? {})
       setSpecialtyMatched(data.specialty_matched !== false)
-      if (data.location?.lat && data.location?.lng) setGeoCenter({ lat: data.location.lat, lng: data.location.lng })
     } catch {
       setFetchError('Could not load clinics. Please try again.')
     } finally {
@@ -385,16 +313,11 @@ function SearchResults() {
     }
   }
 
-  /* Apply free-only filter + open-now from intent */
-  let results = inputVal
-    ? clinics.filter(c =>
-        c.name.toLowerCase().includes(inputVal.toLowerCase()) ||
-        c.city?.toLowerCase().includes(inputVal.toLowerCase()) ||
-        c.services?.some(s => s.toLowerCase().includes(inputVal.toLowerCase()))
-      )
-    : clinics
+  /* Apply open-now and language filters */
+  // The condition/specialty text box is informational only: results come
+  // from the location search, never from filtering on that text.
+  let results = clinics
 
-  if (intent.freeOnly) results = results.filter(c => c.free || c.sliding_scale || c.affordability_label === 'likely-free')
 
   // Language filter chip — hard-filter when user explicitly selects a language
   if (langFilter) results = results.filter(c => clinicHasLanguage(c, langFilter))
@@ -482,8 +405,6 @@ function SearchResults() {
           .search-bar-row > div:nth-child(2) input { width: 100% !important; min-width: 0 !important; }
           .search-bar-row > button { flex: 0 0 auto !important; width: auto !important; padding: 10px 18px !important; font-size: 14px !important; min-height: 44px; }
           .sticky-filter-bar { margin: 0 -16px !important; padding-left: 16px !important; padding-right: 16px !important; }
-          .map-split { grid-template-columns: 1fr !important; }
-          .map-split > div:last-child { height: 320px !important; position: relative !important; top: auto !important; }
         }
         @media (max-width: 480px) {
           .filter-pill-track { gap: 4px !important; }
@@ -518,18 +439,10 @@ function SearchResults() {
               <div className="search-hero-query" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px', flex: 1, padding: '14px 18px', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
                 <SearchNormal1 size={18} color="rgba(255,255,255,0.35)" style={{ flexShrink: 0 }} />
                 <input
-                  value={inputVal} onChange={e => onCareInput(e.target.value)}
-                  onKeyDown={e => typeaheadKeys(e, careItems, careIdx, setCareIdx, careOpen, () => setCareOpen(false), pickCare)}
-                  onBlur={() => setTimeout(() => setCareOpen(false), 120)}
+                  value={inputVal} onChange={e => setInputVal(e.target.value)}
                   placeholder="Condition, specialty, or clinic name"
-                  aria-autocomplete="list"
-                  aria-controls={careOpen ? 'care-hero-list' : undefined}
-                  aria-activedescendant={careOpen && careIdx >= 0 ? `care-hero-opt-${careIdx}` : undefined}
                   style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--text)', fontFamily: 'var(--font-inter)', fontSize: '16px', caretColor: 'var(--accent)' }}
                 />
-                {careOpen && (
-                  <TypeaheadList items={careItems} activeIdx={careIdx} onPick={pickCare} onHover={setCareIdx} idPrefix="care-hero" />
-                )}
               </div>
               {/* Location input */}
               <div className="search-hero-loc" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 18px', minWidth: '160px', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
@@ -610,20 +523,12 @@ function SearchResults() {
                 <SearchNormal1 size={15} color="rgba(255,255,255,0.45)" style={{ flexShrink: 0 }} />
                 <input
                   value={inputVal}
-                  onChange={e => onCareInput(e.target.value)}
-                  onKeyDown={e => typeaheadKeys(e, careItems, careIdx, setCareIdx, careOpen, () => setCareOpen(false), pickCare)}
-                  onBlur={() => setTimeout(() => setCareOpen(false), 120)}
+                  onChange={e => setInputVal(e.target.value)}
                   placeholder={t('search.placeholder')}
-                  aria-autocomplete="list"
-                  aria-controls={careOpen ? 'care-header-list' : undefined}
-                  aria-activedescendant={careOpen && careIdx >= 0 ? `care-header-opt-${careIdx}` : undefined}
                   style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--text)', fontFamily: 'var(--font-inter),sans-serif', fontSize: '14px', caretColor: 'var(--accent)' }}
                 />
-                {careOpen && (
-                  <TypeaheadList items={careItems} activeIdx={careIdx} onPick={pickCare} onHover={setCareIdx} idPrefix="care-header" />
-                )}
                 {inputVal && (
-                  <button type="button" onClick={() => { setInputVal(''); setIntent({}) }} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '5px', padding: '4px 6px', cursor: 'pointer', color: 'var(--text-3)', display: 'flex' }}>
+                  <button type="button" onClick={() => setInputVal('')} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '5px', padding: '4px 6px', cursor: 'pointer', color: 'var(--text-3)', display: 'flex' }}>
                     <CloseCircle size={12} color="rgba(255,255,255,0.5)" />
                   </button>
                 )}
@@ -675,8 +580,6 @@ function SearchResults() {
       {(locationVal || loading || clinics.length > 0) && (
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '20px 24px 0' }}>
 
-        {/* Intent banner */}
-        <IntentBanner intent={intent} onApplySpecialty={setActiveFilter} />
 
         {/* ── Sticky filter bar (#16) ── */}
         <div className="sticky-filter-bar">
@@ -825,25 +728,6 @@ function SearchResults() {
               >
                 <Printer size={12} color="rgba(255,255,255,0.5)" /> Print
               </button>
-            )}
-            {geoCenter && (
-              <div style={{ display: 'flex', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', overflow: 'hidden' }}>
-                {(['list', 'map'] as const).map(mode => (
-                  <button
-                    key={mode}
-                    onClick={() => setViewMode(mode)}
-                    style={{
-                      padding: '5px 11px', fontSize: '11px', fontFamily: 'var(--font-inter),sans-serif',
-                      cursor: 'pointer', border: 'none',
-                      background: viewMode === mode ? 'rgba(79,142,240,0.10)' : 'transparent',
-                      color: viewMode === mode ? 'var(--accent)' : 'var(--text-3)',
-                      display: 'flex', alignItems: 'center', gap: '4px', transition: 'all 0.18s',
-                    }}
-                  >
-                    {mode === 'list' ? <><RowVertical size={12} color={viewMode === mode ? 'var(--accent)' : 'rgba(255,255,255,0.50)'} /> List</> : <><MapIcon size={12} color={viewMode === mode ? 'var(--accent)' : 'rgba(255,255,255,0.50)'} /> Map</>}
-                  </button>
-                ))}
-              </div>
             )}
           </div>
         </div>
@@ -1036,41 +920,8 @@ function SearchResults() {
           </div>
         )}
 
-        {/* Map + list split */}
-        {!loading && results.length > 0 && viewMode === 'map' && geoCenter && (
-          <div className="map-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ maxHeight: '600px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', scrollbarWidth: 'thin' }}>
-              {results.map((clinic, i) => (
-                <ClinicCard key={clinic.id} clinic={clinic} index={i}
-                  isSaved={savedIds.has(String(clinic.id))} saving={savingId === String(clinic.id)}
-                  onBookmark={toggleBookmark} openNowFilter={openNowFilter}
-                  langMatch={targetLanguage ? clinicHasLanguage(clinic, targetLanguage) : false}
-                  matchScore={matchScores?.get(String(clinic.id))}
-                />
-              ))}
-            </div>
-            <div style={{ height: '600px', position: 'sticky', top: '130px' }}>
-              <ErrorBoundary label="Clinic map">
-                <ClinicMap
-                  lat={geoCenter.lat}
-                  lng={geoCenter.lng}
-                  clinics={results}
-                  radius={radius}
-                  matchScores={matchScores ?? undefined}
-                  onSearchArea={(newLat, newLng, r) => {
-                    // Re-center on the panned area and re-run search
-                    setGeoCenter({ lat: newLat, lng: newLng })
-                    setLocationVal(`${newLat.toFixed(4)}, ${newLng.toFixed(4)}`)
-                    handleSearch()
-                  }}
-                />
-              </ErrorBoundary>
-            </div>
-          </div>
-        )}
-
         {/* List view — staggered entrance (#13) */}
-        {!loading && results.length > 0 && viewMode === 'list' && (
+        {!loading && results.length > 0 && (
           <>
             <div style={{ marginBottom: '14px' }}>
               <MedicalDisclaimer variant="inline" />
@@ -1195,7 +1046,6 @@ function SearchResults() {
 
       <style>{`
         @media (max-width: 700px) {
-          .map-split { grid-template-columns: 1fr !important; }
           .search-bar-row > div:nth-child(2) { min-width: unset !important; flex: 1 !important; }
           .search-bar-row > div:nth-child(2) input { width: 100% !important; }
         }
