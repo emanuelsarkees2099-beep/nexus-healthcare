@@ -38,18 +38,18 @@ type Org = {
 
 const ORGS: Org[] = [
   { name: 'Chicanos Por La Causa (CPLC)', loc: 'Phoenix, AZ', phone: '(602) 257-0700', orgUrl: 'https://www.cplc.org', languages: ['English', 'Español'], specialties: ['Chronic disease', 'Diabetes', 'Insurance enrollment'], note: 'Ask for the Community Health Worker program when you call.' },
-  { name: 'Native Health Phoenix', loc: 'Phoenix, AZ', phone: '(602) 279-5262', orgUrl: 'https://www.nativehealth.org', languages: ['English', 'Navajo', 'Diné'], specialties: ['Maternal health', 'Diabetes', 'Behavioral health'], note: 'Serving Native and non-Native patients. Sliding-scale care available.' },
-  { name: 'Valleywise Community Health', loc: 'Phoenix, AZ', phone: '(602) 344-5011', orgUrl: 'https://www.valleywisehealth.org', languages: ['English', 'Español', 'Somali'], specialties: ['Mental health', 'Substance use', 'Crisis support'], note: 'Community Health Navigators available Mon–Fri, 8am–5pm.' },
-  { name: 'El Rio Health Center', loc: 'Tucson, AZ', phone: '(520) 901-4000', orgUrl: 'https://www.elrio.org', languages: ['English', 'Español', 'Arabic'], specialties: ['Primary care nav', 'Refugee health', "Women's health"], note: 'FQHC with a CHW team. Refugee & immigrant health specialization.' },
+  { name: 'Native Health Phoenix', loc: 'Phoenix, AZ', phone: '(602) 279-5262', orgUrl: 'https://www.nativehealthphoenix.org', languages: ['English', 'Navajo (Diné)'], specialties: ['Maternal health', 'Diabetes', 'Behavioral health'], note: 'Serving Native and non-Native patients. Sliding-scale care available.' },
+  { name: 'Valleywise Community Health', loc: 'Phoenix, AZ', phone: '(602) 344-5011', orgUrl: 'https://www.valleywisehealth.org', languages: ['English', 'Español', 'Somali'], specialties: ['Mental health', 'Substance use', 'Crisis support'], note: 'Ask about community health navigators when you call.' },
+  { name: 'El Rio Health Center', loc: 'Tucson, AZ', phone: '(520) 670-3909', orgUrl: 'https://www.elrio.org', languages: ['English', 'Español', 'Arabic'], specialties: ['Primary care nav', 'Refugee health', "Women's health"], note: 'FQHC with a CHW team. Refugee & immigrant health specialization.' },
   { name: 'CommUnity Care', loc: 'Austin, TX', phone: '(512) 978-9015', orgUrl: 'https://www.communitycaretx.org', languages: ['English', 'Español'], specialties: ['Primary care', 'Dental access', 'Chronic disease'], note: 'FQHC serving Travis County. Sliding-scale, no patient turned away.' },
-  { name: 'CommuniCare Health Centers', loc: 'San Antonio, TX', phone: '(210) 223-0800', orgUrl: 'https://www.communicarehealth.org', languages: ['English', 'Español'], specialties: ['Diabetes', 'Hypertension', 'OB/GYN'], note: 'Promotoras de salud model — community educators who are also patients.' },
-  { name: 'AltaMed Health Services', loc: 'Los Angeles, CA', phone: '(323) 889-7400', orgUrl: 'https://www.altamed.org', languages: ['English', 'Español', 'Tagalog', '普通话'], specialties: ['Senior care', 'Diabetes', 'Cancer screening'], note: 'Large FQHC in Southern California. CHW referrals through the main line.' },
-  { name: 'Esperanza Community Housing', loc: 'Los Angeles, CA', phone: '(213) 787-0520', orgUrl: 'https://esperanzacommunityhousing.org', languages: ['English', 'Español'], specialties: ['Asthma', 'Housing-linked health', 'Environmental health'], note: 'Promotoras address housing conditions that cause asthma and lead exposure.' },
+  { name: 'CommuniCare Health Centers', loc: 'San Antonio, TX', phone: '', orgUrl: 'https://www.communicarehealth.org', languages: ['English', 'Español'], specialties: ['Diabetes', 'Hypertension', 'OB/GYN'], note: 'Promotoras de salud model — community educators who are also patients.' },
+  { name: 'AltaMed Health Services', loc: 'Los Angeles, CA', phone: '(888) 499-9303', orgUrl: 'https://www.altamed.org', languages: ['English', 'Español', 'Tagalog', '普通话'], specialties: ['Senior care', 'Diabetes', 'Cancer screening'], note: 'Large FQHC in Southern California. CHW referrals through the main line.' },
+  { name: 'Esperanza Community Housing', loc: 'Los Angeles, CA', phone: '(213) 748-7285', orgUrl: 'https://esperanzacommunityhousing.org', languages: ['English', 'Español'], specialties: ['Asthma', 'Housing-linked health', 'Environmental health'], note: 'Promotoras address housing conditions that cause asthma and lead exposure.' },
   { name: 'BronxCare Health System', loc: 'Bronx, NY', phone: '(718) 590-1800', orgUrl: 'https://www.bronxcare.org', languages: ['English', 'Español', 'Haitian Creole'], specialties: ['Diabetes', 'Mental health', 'HIV/AIDS'], note: 'Community Health Workers embedded in primary care teams.' },
   { name: 'Urban Health Plan', loc: 'Bronx, NY', phone: '(718) 589-2440', orgUrl: 'https://www.urbanhealthplan.org', languages: ['English', 'Español'], specialties: ['Asthma', 'Obesity', "Children's health"], note: 'FQHC with a dedicated CHW workforce. Serving the South Bronx since 1974.' },
-  { name: 'Camillus Health Concern', loc: 'Miami, FL', phone: '(305) 576-7107', orgUrl: 'https://camillushealth.org', languages: ['English', 'Español', 'Haitian Creole'], specialties: ['Unhoused health', 'HIV/AIDS', 'Mental health'], note: 'Street outreach CHWs meet patients where they are.' },
+  { name: 'Camillus Health Concern', loc: 'Miami, FL', phone: '', orgUrl: 'https://camillushealth.org', languages: ['English', 'Español', 'Haitian Creole'], specialties: ['Unhoused health', 'HIV/AIDS', 'Mental health'], note: 'Street outreach CHWs meet patients where they are.' },
   { name: 'Grady Health System', loc: 'Atlanta, GA', phone: '(404) 616-1000', orgUrl: 'https://www.gradyhealth.org', languages: ['English', 'Español', 'Amharic'], specialties: ['Hypertension', 'Diabetes', 'Cancer navigation'], note: 'One of the largest public-hospital CHW programs in the Southeast.' },
-  { name: 'Access Community Health Network', loc: 'Chicago, IL', phone: '(312) 526-2000', orgUrl: 'https://www.achn.net', languages: ['English', 'Español', 'Polish'], specialties: ['Chronic disease', 'Maternal health', 'Insurance enrollment'], note: 'Large FQHC network in Illinois. CHWs speak 15+ languages across sites.' },
+  { name: 'Access Community Health Network', loc: 'Chicago, IL', phone: '(866) 267-2353', orgUrl: 'https://www.achn.net', languages: ['English', 'Español', 'Polish'], specialties: ['Chronic disease', 'Maternal health', 'Insurance enrollment'], note: 'Large FQHC network in Illinois. CHWs speak 15+ languages across sites.' },
 ]
 
 const WHAT_CHW_DOES = [
@@ -130,9 +130,15 @@ export default function CHWPage() {
                   <p style={{ fontSize: '12.5px', color: 'var(--text-2)', lineHeight: 1.55, fontFamily: 'var(--font-inter)', marginBottom: '16px', flex: 1 }}>{o.note}</p>
 
                   <div style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}>
-                    <a href={telHref(o.phone)} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '40px', background: 'rgba(79,142,240,0.10)', border: '1px solid rgba(79,142,240,0.25)', borderRadius: 'var(--r-md)', color: 'var(--accent)', fontSize: '13px', fontWeight: 600, textDecoration: 'none', fontFamily: 'var(--font-inter)' }}>
-                      <Call size={13} variant="Linear" color="var(--accent)" /> {o.phone}
-                    </a>
+                    {o.phone ? (
+                      <a href={telHref(o.phone)} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '40px', background: 'rgba(79,142,240,0.10)', border: '1px solid rgba(79,142,240,0.25)', borderRadius: 'var(--r-md)', color: 'var(--accent)', fontSize: '13px', fontWeight: 600, textDecoration: 'none', fontFamily: 'var(--font-inter)' }}>
+                        <Call size={13} variant="Linear" color="var(--accent)" /> {o.phone}
+                      </a>
+                    ) : (
+                      <a href={o.orgUrl} target="_blank" rel="noopener noreferrer" style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '40px', background: 'rgba(79,142,240,0.10)', border: '1px solid rgba(79,142,240,0.25)', borderRadius: 'var(--r-md)', color: 'var(--accent)', fontSize: '13px', fontWeight: 600, textDecoration: 'none', fontFamily: 'var(--font-inter)' }}>
+                        Contact info on their website
+                      </a>
+                    )}
                     <a href={o.orgUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${o.name} website`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '40px', minWidth: '40px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--r-md)', color: 'var(--text-2)' }}>
                       <Global size={15} variant="Linear" color="currentColor" />
                     </a>

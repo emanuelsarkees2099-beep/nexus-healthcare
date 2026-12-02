@@ -48,7 +48,7 @@ export default function AvailabilitySignal({ clinicId, clinicName, variant = 'co
           Call before you go
         </div>
         <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', fontFamily: 'var(--font-inter)' }}>
-          AXVO doesn&apos;t track live hours or wait times. Call {clinicName} to confirm they&apos;re open and taking walk-ins.
+          {`AXVO doesn’t track live hours or wait times. Call ${clinicName} to confirm they’re open and taking new patients.`}
         </div>
       </div>
     </div>

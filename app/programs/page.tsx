@@ -252,7 +252,7 @@ const CHECKLIST_GROUPS = [
     color: '#4F8EF0',
     docs: [
       { id: 'paystub',    label: 'Recent pay stubs (last 2–3)', note: 'Or employer letter on company letterhead' },
-      { id: 'tax-return', label: 'Most recent tax return (1040)', note: 'Required for ACA subsidy calculation' },
+      { id: 'tax-return', label: 'Most recent tax return (1040)', note: 'Helps you estimate income for ACA subsidies' },
       { id: 'self-attest',label: 'Self-attestation form', note: 'Many states accept this if you lack documents' },
     ],
   },
@@ -260,7 +260,7 @@ const CHECKLIST_GROUPS = [
     program: 'Medicaid / CHIP',
     color: '#4F8EF0',
     docs: [
-      { id: 'birth-cert', label: 'Birth certificate (children)', note: 'Required for CHIP enrollment of minors' },
+      { id: 'birth-cert', label: 'Birth certificate (children)', note: 'May be requested to verify a child’s citizenship' },
       { id: 'citizenship', label: 'Citizenship or immigration status', note: 'Passport, naturalization cert, or green card' },
       { id: 'household',  label: 'Proof of household size', note: 'Marriage cert, adoption papers, or school records' },
     ],
@@ -652,7 +652,7 @@ export default function ProgramsPage() {
 
         <div style={{ maxWidth: '720px', position: 'relative' }}>
           <div style={{ marginBottom: '28px' }}>
-            <span style={pill}><ReceiptText size={14} variant="Linear" /> Financial Clearinghouse</span>
+            <span style={pill}><ReceiptText size={14} variant="Linear" /> Health coverage</span>
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.12, margin: '0 0 18px', color: 'var(--text)' }}>How to apply for health coverage</h1>
           <p style={{ fontSize: '18px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.65, maxWidth: '500px', margin: '0 auto 40px' }}>
@@ -963,7 +963,7 @@ export default function ProgramsPage() {
                     onMouseEnter={e => (e.currentTarget.style.background = 'rgba(79,142,240,0.25)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'rgba(79,142,240,0.15)')}
                   >
-                    Find free clinic <ArrowRight size={12} variant="Linear" />
+                    Find a health center <ArrowRight size={12} variant="Linear" />
                   </button>
                 </div>
               </div>

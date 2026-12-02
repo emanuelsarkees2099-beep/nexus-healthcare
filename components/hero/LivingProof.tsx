@@ -133,7 +133,7 @@ export default function LivingProof() {
         }}>
           {state.status === 'loading'
             ? 'Finding free care near you…'
-            : `Live — free care near ${state.city}`}
+            : `Clinics near ${state.city}`}
         </span>
       </div>
 

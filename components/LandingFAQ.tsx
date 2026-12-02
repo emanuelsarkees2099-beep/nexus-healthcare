@@ -10,7 +10,7 @@ const FAQS = [
   { q: 'Do I have to create an account?', a: 'No. You can search clinics, check eligibility, and use every core feature without signing in. An optional account only exists to save clinics and records if you want to.' },
   { q: 'Is my information private?', a: 'Yes. Eligibility is calculated entirely in your browser — your income and household answers are never sent to a server. We don’t sell data, ever. The Privacy Policy lists the few services that do receive data, like the AI symptom guide.' },
   { q: 'How current is the clinic data?', a: 'Clinic sites come from public datasets — mainly HRSA’s health center file, plus the National Association of Free & Charitable Clinics, the CMS provider registry, and OpenStreetMap. Hours and services change, so always call ahead before you go.' },
-  { q: 'Can immigrants use AXVO?', a: 'Yes. HRSA-funded health centers serve everyone regardless of immigration status, and AXVO shows which options apply to your situation.' },
+  { q: 'Can immigrants use AXVO?', a: 'Yes. HRSA-funded health centers serve everyone regardless of immigration status. Eligibility for programs like Medicaid can depend on status, so ask a health center or enrollment navigator which ones apply to you.' },
   { q: 'What if I’m in an emergency?', a: 'Call 911. For mental-health or crisis support, the Crisis page lists 24/7 lifelines and is precached to load even with no connection.' },
 ]
 
@@ -52,7 +52,7 @@ function FAQItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
 
 export default function LandingFAQ() {
   const ref = useRef<HTMLElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(true)
   const [openIdx, setOpenIdx] = useState<number | null>(0)
   useEffect(() => {
     const el = ref.current; if (!el) return

@@ -14,7 +14,6 @@ import {
   Profile,
 } from 'iconsax-react'
 import { createClientClient } from '@/lib/auth-client'
-import { computeEquityScore } from '@/lib/search-utils'
 import AvailabilitySignal from '@/components/search/AvailabilitySignal'
 import MedicalDisclaimer from '@/components/MedicalDisclaimer'
 import { CONTACT_EMAIL } from '@/lib/contact'
@@ -138,7 +137,6 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
   const aLabel: AffordabilityLabel = clinic.affordability_label ?? (clinic.free ? 'likely-free' : clinic.sliding_scale ? 'low-cost' : 'standard')
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name} ${clinic.address} ${clinic.city} ${clinic.state}`)}`
   /* N6: Equity score */
-  const equity = computeEquityScore(clinic)
 
   /* ── Real-time Open Now ── */
   const openNow = (() => {
@@ -314,20 +312,6 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
               </div>
             )}
 
-            {/* N6: Equity Score badge */}
-            <div
-              title={`Equity Score: ${equity.label} — Language: ${equity.breakdown.languageAccess}/2, Sliding scale: ${equity.breakdown.slidingScale ? 'Yes' : 'No'}, Free: ${equity.breakdown.freeCare ? 'Yes' : 'No'}, FQHC: ${equity.breakdown.fqhcStatus ? 'Yes' : 'No'}`}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: '5px',
-                background: `${equity.color}18`, border: `1px solid ${equity.color}40`,
-                borderRadius: '100px', padding: '4px 10px',
-                fontSize: '11px', fontWeight: 600, color: equity.color,
-                fontFamily: 'var(--font-inter)', cursor: 'default',
-              }}
-            >
-              <Star1 size={14} variant="Bold" color={equity.color} />
-              Equity: {equity.label}
-            </div>
           </div>
 
           {/* Name + affordability */}
@@ -572,7 +556,7 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
             borderRadius: '10px',
           }}>
             <p style={{ fontSize: '13px', color: 'var(--accent)', fontFamily: 'var(--font-inter)', fontWeight: 500 }}>
-              No insurance? No problem. FQHCs and free clinics are federally required to see all patients regardless of insurance or immigration status.
+              No insurance? Federally funded health centers (FQHCs) must serve all patients regardless of insurance, ability to pay, or immigration status, and free clinics are set up for people without coverage.
             </p>
           </div>
         </div>
@@ -584,7 +568,7 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
               <Calendar1 size={15} color="var(--accent)" variant="Linear" />
             </div>
             <h2 style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: 'var(--text-3)', fontFamily: 'var(--font-inter)', margin: 0 }}>
-              Book an Appointment
+              Schedule a visit
             </h2>
           </div>
 
@@ -615,7 +599,7 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
             /* No booking URL — show call-to-book prompt */
             <div>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', fontFamily: 'var(--font-inter)', marginBottom: 16, fontWeight: 300, lineHeight: 1.6 }}>
-                Online booking is not available for this clinic yet. Call to schedule your visit:
+                Call the clinic to schedule a visit:
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
                 {clinic.phone && (
@@ -641,7 +625,7 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
               <div style={{ padding: '12px 16px', borderRadius: 10, background: 'rgba(79,142,240,0.05)', border: '1px solid rgba(79,142,240,0.12)' }}>
                 <p style={{ fontSize: 12, color: 'rgba(79,142,240,0.75)', fontFamily: 'var(--font-inter)', margin: 0, lineHeight: 1.65, fontWeight: 300, display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                   <InfoCircle size={13} color="rgba(79,142,240,0.75)" variant="TwoTone" style={{ flexShrink: 0, marginTop: '1px' }} aria-hidden="true" />
-                  <span><strong style={{ fontWeight: 600 }}>Tip when calling:</strong> Ask about sliding-scale fees, bring your income information, and confirm they accept uninsured patients. Most clinics are required to say yes.</span>
+                  <span><strong style={{ fontWeight: 600 }}>Tip when calling:</strong> Ask about sliding-scale fees, bring your income information, and confirm they accept uninsured patients. Health centers are required to say yes.</span>
                 </p>
               </div>
             </div>

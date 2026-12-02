@@ -28,7 +28,7 @@ import {
 } from 'iconsax-react'
 import { useI18n } from '@/components/I18nContext'
 import AffordabilityBar from '@/components/AffordabilityBar'
-import { isOpenNow, computeEquityScore } from '@/lib/search-utils'
+import { isOpenNow } from '@/lib/search-utils'
 import { useToast } from '@/components/ui/Toast'
 import type { MatchScore } from '@/lib/match-engine'
 import AvailabilitySignal from '@/components/search/AvailabilitySignal'
@@ -278,7 +278,6 @@ export default function ClinicCard({
 
   const score  = clinic.affordability_score ?? (clinic.free ? 95 : clinic.sliding_scale ? 72 : 40)
   const aLabel: AffordabilityLabel = clinic.affordability_label ?? (clinic.free ? 'likely-free' : clinic.sliding_scale ? 'low-cost' : 'standard')
-  const equity = computeEquityScore(clinic)
   const freshness = freshnessLabel(clinic.verified_at)
 
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name} ${clinic.address} ${clinic.city} ${clinic.state}`)}`
@@ -526,11 +525,6 @@ export default function ClinicCard({
               <Location size={11} color={parseFloat(String(clinic.distance)) < 1 ? 'var(--accent)' : 'rgba(255,255,255,0.45)'} variant="Linear" /> {clinic.distance} mi
             </span>
           )}
-          {/* N6 — equity score dots */}
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'rgba(255,255,255,0.35)', fontFamily: 'var(--font-inter)' }}>
-            <EquityDots score={equity.score} color={equity.color} />
-            <span style={{ color: equity.color, fontWeight: 600 }}>{equity.label}</span>
-          </span>
           {/* E8 — language match badge */}
           {langMatch && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 600, letterSpacing: '0.04em', color: '#4F8EF0', background: 'rgba(79,142,240,0.08)', border: '1px solid rgba(79,142,240,0.22)', padding: '2px 8px', borderRadius: 5, fontFamily: 'var(--font-inter)', cursor: 'help' }}
@@ -548,7 +542,7 @@ export default function ClinicCard({
                 : undefined}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, letterSpacing: '0', color: clinic.type === 'FQHC' ? 'var(--accent)' : clinic.type?.includes('Free') ? 'var(--green-pulse)' : 'var(--text-3)', background: clinic.type === 'FQHC' ? 'rgba(79,142,240,0.07)' : 'rgba(255,255,255,0.04)', border: `1px solid ${clinic.type === 'FQHC' ? 'rgba(79,142,240,0.15)' : 'rgba(255,255,255,0.08)'}`, padding: '2px 8px', borderRadius: 5, fontFamily: 'var(--font-inter)', fontWeight: 600, cursor: clinic.type === 'FQHC' ? 'help' : 'default' }}>
               {clinic.type === 'FQHC' && <ShieldTick size={9} color="currentColor" variant="Linear" />}
-              {clinic.type === 'FQHC' ? 'FQHC · HRSA Verified' : clinic.type}
+              {clinic.type === 'FQHC' ? 'FQHC · HRSA-funded' : clinic.type}
             </span>
           )}
           {(clinic.free || clinic.sliding_scale) && (

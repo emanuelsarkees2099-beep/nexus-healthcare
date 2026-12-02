@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
    scroll a moment of pause between the stats and the how-it-works steps. */
 export default function MissionBand() {
   const ref = useRef<HTMLElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(true)
   useEffect(() => {
     const el = ref.current; if (!el) return
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect() } }, { threshold: 0.3 })
@@ -35,8 +35,8 @@ export default function MissionBand() {
         margin: '1.75rem auto 0',
         opacity: visible ? 1 : 0, transition: 'opacity 0.9s ease 0.2s',
       }}>
-        Tens of millions of Americans go without care every year — not because
-        help doesn&apos;t exist, but because it&apos;s buried. AXVO surfaces it.
+        Many people in the U.S. delay or skip care because of cost — often not
+        because help doesn&apos;t exist, but because it&apos;s hard to find. AXVO puts it in one place.
       </p>
     </section>
   )

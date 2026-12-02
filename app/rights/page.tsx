@@ -69,15 +69,14 @@ const RIGHTS = [
 const LEGAL_AID_BY_STATE: Record<string, { name: string; specialty: string; phone: string }[]> = {
   AZ: [
     { name: 'Community Legal Services (Phoenix)', specialty: 'Medical debt & billing disputes', phone: '602-258-3434' },
-    { name: 'Southern Arizona Legal Aid', specialty: 'HIPAA violations, insurance denials', phone: '520-622-4914' },
+    { name: 'Southern Arizona Legal Aid', specialty: 'Insurance denials, public benefits', phone: '520-623-9461' },
   ],
   CA: [
     { name: 'Neighborhood Legal Services of LA', specialty: 'Medical debt, insurance appeals', phone: '800-433-6251' },
-    { name: 'Bay Area Legal Aid', specialty: 'All healthcare legal issues', phone: '415-982-1300' },
+    { name: 'Bay Area Legal Aid', specialty: 'Health access and public benefits', phone: '800-551-5554' },
   ],
   TX: [
     { name: 'Lone Star Legal Aid', specialty: 'Medical debt, EMTALA complaints', phone: '713-652-0077' },
-    { name: 'Texas Legal Services Center', specialty: 'Insurance disputes, billing', phone: '512-477-6000' },
   ],
   NY: [
     { name: 'Legal Aid Society of NYC', specialty: 'All healthcare legal issues', phone: '212-577-3300' },

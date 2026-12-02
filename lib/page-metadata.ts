@@ -78,7 +78,7 @@ export const PAGE_META = {
 
   medications: meta(
     'Medication Assistance Finder',
-    'Find manufacturer PAP programs, GoodRx coupons, NeedyMeds listings, and 340B pricing for your medications — free or deeply discounted.',
+    'Where to find lower-cost prescriptions: manufacturer assistance programs, discount coupons, low-cost generics, and community health center pharmacies.',
     '/medications',
     ['medication assistance', 'patient assistance program', 'PAP', 'GoodRx', 'NeedyMeds', 'free medications', 'cheap medications', 'cheap prescriptions'],
     { page: 'medications' },
@@ -86,15 +86,15 @@ export const PAGE_META = {
 
   eligibility: meta(
     'Check Your Healthcare Eligibility',
-    'Find out in minutes which free healthcare programs you qualify for based on your income, household size, and state. No sign-up required.',
+    'Answer five questions to see which coverage and assistance programs you may qualify for, based on your state, income, and household. Calculated in your browser.',
     '/eligibility',
     ['healthcare eligibility', 'Medicaid eligibility', 'qualify for free healthcare', 'income based healthcare'],
     { page: 'eligibility' },
   ),
 
   programs: meta(
-    'Free Healthcare Programs',
-    'Discover Medicaid, CHIP, Ryan White, Hill-Burton, and hundreds of federal and state programs that cover care at no cost to you.',
+    'How to Apply for Health Coverage',
+    'Step-by-step guides to applying for Medicaid, CHIP, and Marketplace coverage, what to bring, and where to get help.',
     '/programs',
     ['Medicaid', 'CHIP', 'Ryan White', 'Hill-Burton', 'free healthcare programs', 'government assistance'],
     { page: 'programs' },
@@ -127,7 +127,7 @@ export const PAGE_META = {
 
   rights: meta(
     'Know Your Patient Rights',
-    'Every patient has rights regardless of insurance status. Learn about EMTALA, HIPAA, informed consent, and how to fight unfair billing.',
+    'Every patient has rights regardless of insurance status. Learn about EMTALA, the No Surprises Act, HIPAA, and how to dispute a medical bill.',
     '/rights',
     ['patient rights', 'EMTALA', 'hospital billing rights', 'HIPAA', 'informed consent'],
     { page: 'rights' },
@@ -135,7 +135,7 @@ export const PAGE_META = {
 
   equity: meta(
     'Health Equity Resources',
-    'Resources addressing racial health disparities, language barriers, and access gaps. Every person deserves equitable, dignified care.',
+    'Sourced data on gaps in U.S. health coverage by state and by race and ethnicity, plus the laws that shaped them.',
     '/equity',
     ['health equity', 'racial health disparities', 'language access', 'healthcare disparities'],
     { page: 'equity' },
@@ -143,7 +143,7 @@ export const PAGE_META = {
 
   impact: meta(
     'Our Impact',
-    'See how AXVO is connecting uninsured Americans to free healthcare — by the numbers.',
+    'What AXVO does today and how it will report real, verifiable outcomes as it grows.',
     '/impact',
     ['healthcare impact', 'AXVO statistics', 'free clinic impact'],
     { page: 'impact' },
@@ -184,18 +184,18 @@ export const PAGE_META = {
 
   passport: meta(
     'Health Passport',
-    'Store and organize your medical records, prescriptions, vaccination history, and insurance cards securely in one place.',
+    'Keep your allergies, medications, and conditions in one place on your device and print a summary for clinic visits.',
     '/passport',
     ['health records', 'medical passport', 'vaccination records', 'prescription history'],
-    { title: 'Health Passport', sub: 'Your medical records, organized and portable.' },
+    { title: 'Health Passport', sub: 'Your health summary, stored on your device.' },
   ),
 
   calendar: meta(
     'Health Calendar',
-    'Schedule appointments, set medication reminders, and track your health visits — all in one place.',
+    'A preventive screening checklist based on your age and health history, with calendar reminders and places to get screenings at low cost.',
     '/calendar',
     ['health calendar', 'appointment reminder', 'health tracking'],
-    { title: 'Health Calendar', sub: 'Appointments, reminders, and care tracking.' },
+    { title: 'Preventive Care Checklist', sub: 'Recommended screenings for your age and history.' },
   ),
 
   /* ── Meta / info ─────────────────────────────────────────────── */
@@ -209,10 +209,10 @@ export const PAGE_META = {
 
   methodology: meta(
     'Our Data Methodology',
-    'How AXVO sources, verifies, and updates free clinic and healthcare program data. Transparency in every record.',
+    'Where AXVO’s clinic data comes from, how results are scored and ordered, and the known limits of the approach.',
     '/methodology',
     ['data methodology', 'clinic data sources', 'HRSA data', 'NAFC data', 'data accuracy'],
-    { title: 'Data Methodology', sub: 'How we source and verify 18,000+ clinic records.' },
+    { title: 'Data Methodology', sub: 'Where 18,900+ clinic records come from.' },
   ),
 
   open: meta(
@@ -225,10 +225,10 @@ export const PAGE_META = {
 
   outcomes: meta(
     'Health Outcomes Data',
-    'Explore data on patient outcomes from FQHC and free clinic visits — how AXVO users improved their health access.',
+    'Tell us whether the care you found through AXVO worked out. Reports help correct and improve clinic listings.',
     '/outcomes',
     ['health outcomes', 'FQHC outcomes', 'free clinic data', 'patient results'],
-    { title: 'Health Outcomes Data', sub: 'How care access changes lives — by the numbers.' },
+    { title: 'Health Outcomes', sub: 'Report how your visit went.' },
   ),
 
   // NOTE: not currently imported by any layout.tsx (dead entry, kept for
@@ -244,23 +244,23 @@ export const PAGE_META = {
 
   editorial: meta(
     'Healthcare News & Guides',
-    'Evidence-based healthcare guides, policy updates, and practical tips for uninsured and underinsured Americans.',
+    'Writing on health care access and policy by AXVO’s founder, plus interviews with people working on the problem.',
     '/editorial',
     ['healthcare news', 'healthcare policy', 'health guides', 'uninsured tips'],
     { title: 'Healthcare Guides', sub: 'Evidence-based guides for the uninsured.' },
   ),
 
   telehealth: meta(
-    'Free Telehealth Services',
-    'Connect with doctors, therapists, and specialists online for free or low cost. No insurance needed — appointments available today.',
+    'Telehealth Options',
+    'Phone and video care options that accept uninsured and low-income patients, including community health centers with sliding-scale fees.',
     '/telehealth',
     ['free telehealth', 'online doctor', 'virtual visit', 'telemedicine free'],
-    { title: 'Free Telehealth', sub: 'Online doctors and therapists. No insurance needed.' },
+    { title: 'Telehealth Options', sub: 'Phone and video care for uninsured patients.' },
   ),
 
   advocacy: meta(
     'Advocacy — Make Your Voice Heard',
-    'Sign petitions, contact your representatives, and track legislation that affects healthcare access for millions of uninsured Americans.',
+    'How to contact your representatives, and the health policy issues that affect uninsured and low-income patients right now.',
     '/advocacy',
     ['healthcare advocacy', 'contact congress', 'healthcare legislation', 'patient rights advocacy'],
     { title: 'Healthcare Advocacy', sub: 'Contact your representatives. Track legislation.' },
@@ -268,10 +268,10 @@ export const PAGE_META = {
 
   chw: meta(
     'Community Health Workers',
-    'Connect with trained community health workers who can guide you to local resources, navigate enrollment, and provide support in your language.',
+    'Find health centers and nonprofits with community health worker programs that can help you navigate care and enrollment, often in your language.',
     '/chw',
     ['community health worker', 'CHW', 'promotora', 'health navigator', 'patient advocate'],
-    { title: 'Community Health Workers', sub: 'Trained navigators in your language and community.' },
+    { title: 'Community Health Workers', sub: 'Programs that help you navigate care.' },
   ),
 
   stories: meta(

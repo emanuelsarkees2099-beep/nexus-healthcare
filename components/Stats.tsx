@@ -35,7 +35,7 @@ interface StatDef {
 const STAT_DEFS: StatDef[] = [
   { key: 'clinics', label: 'Clinic sites indexed',  prefix: '',  suffix: '+', value: null, source: 'dynamic', minValid: 10,  fallback: 18900 },
   { key: 'programs', label: 'Programs checked',     prefix: '',  suffix: '',  value: 8,    source: 'static',  minValid: 0  },
-  { key: 'langs',   label: 'Languages supported',  prefix: '',  suffix: '',  value: 4,    source: 'static',  minValid: 0  },
+  { key: 'states',  label: 'States covered',       prefix: '',  suffix: ' + DC', value: 50, source: 'static',  minValid: 0  },
   { key: 'cost',    label: 'Cost to use AXVO',    prefix: '$', suffix: '',  value: 0,    source: 'static',  minValid: 0  },
 ]
 

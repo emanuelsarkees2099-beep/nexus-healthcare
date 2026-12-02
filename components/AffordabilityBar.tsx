@@ -13,25 +13,25 @@ type Props = {
 
 const LABEL_CONFIG = {
   'likely-free': {
-    text:    'Likely Free',
+    text:    'Free or sliding scale',
     cls:     'aff-free',
     color:   'var(--accent)',
     bg:      'rgba(79,142,240,0.10)',
     border:  'rgba(79,142,240,0.22)',
   },
   'low-cost': {
-    text:    'Low Cost',
+    text:    'Low cost',
     cls:     'aff-low',
-    color:   'var(--amber)',
+    color:   'var(--text-2)',
     bg:      'rgba(79,142,240,0.10)',
     border:  'rgba(79,142,240,0.22)',
   },
   'standard': {
-    text:    'Standard Cost',
+    text:    'Standard cost',
     cls:     'aff-standard',
-    color:   'var(--coral)',
-    bg:      'rgba(248,113,113,0.10)',
-    border:  'rgba(248,113,113,0.22)',
+    color:   'var(--text-3)',
+    bg:      'rgba(255,255,255,0.04)',
+    border:  'rgba(255,255,255,0.10)',
   },
 }
 
@@ -89,7 +89,7 @@ export default function AffordabilityBar({ score, label, reasons, compact = fals
           </div>
           <div className="aff-tooltip">
             <strong style={{ color: cfg.color }}>{cfg.text}</strong> — affordability score {score}/100.
-            {label === 'likely-free' && ' This clinic uses a sliding-scale fee based on income. Most uninsured patients pay $0–$20.'}
+            {label === 'likely-free' && ' Care is free or charged on a sliding scale based on income. Ask about fees when you call.'}
             {label === 'low-cost'    && ' Reduced-cost visits available. Sliding-scale fees apply based on household income.'}
             {label === 'standard'    && ' Standard billing applies. Ask about payment plans or financial assistance programs.'}
           </div>
@@ -120,7 +120,7 @@ export default function AffordabilityBar({ score, label, reasons, compact = fals
             </div>
             <div className="aff-tooltip">
               <strong style={{ color: cfg.color }}>{cfg.text}</strong> — affordability score {score}/100.
-              {label === 'likely-free' && ' Sliding-scale fees based on income. Most uninsured patients pay $0–$20 per visit.'}
+              {label === 'likely-free' && ' Care is free or charged on a sliding scale based on income. Ask about fees when you call.'}
               {label === 'low-cost'    && ' Reduced-cost visits available on a sliding scale based on household income.'}
               {label === 'standard'    && ' Standard billing applies. Ask staff about payment plans or financial assistance.'}
             </div>

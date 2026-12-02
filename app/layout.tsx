@@ -46,7 +46,7 @@ const mono = JetBrains_Mono({
 const ROOT_BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'
 
 export const metadata: Metadata = {
-  title: 'AXVO — Free Healthcare, Found in Seconds',
+  title: 'AXVO — Find free and low-cost health care',
   description:
     'AXVO finds free clinics, sliding-scale care, and hidden programs for the 27 million uninsured Americans who deserve better.',
   keywords: ['free healthcare', 'free clinic', 'uninsured', 'healthcare access', 'AXVO'],
@@ -59,19 +59,19 @@ export const metadata: Metadata = {
   // <link rel="canonical"> at all.
   alternates: { canonical: ROOT_BASE_URL },
   openGraph: {
-    title: 'AXVO — Free Healthcare, Found in Seconds',
+    title: 'AXVO — Find free and low-cost health care',
     description: 'Find free clinics, sliding-scale care, and eligibility programs near you. No insurance required.',
     siteName: 'AXVO',
     type: 'website',
     url: ROOT_BASE_URL,
     // D9: dynamic OG image via @vercel/og edge function
-    images: [{ url: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'}/api/og`, width: 1200, height: 630, alt: 'AXVO — Free Healthcare, Found in Seconds' }],
+    images: [{ url: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'}/api/og`, width: 1200, height: 630, alt: 'AXVO — Find free and low-cost health care' }],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@axvohealth',
     creator: '@axvohealth',
-    title: 'AXVO — Free Healthcare, Found in Seconds',
+    title: 'AXVO — Find free and low-cost health care',
     description: 'Find free clinics, sliding-scale care, and eligibility programs near you. No insurance required.',
     images: [`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'}/api/og`],
   },

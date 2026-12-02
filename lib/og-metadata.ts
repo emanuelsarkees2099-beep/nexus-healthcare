@@ -51,7 +51,7 @@ export function buildOgImageUrl(params: OgParams): string {
 
 export function buildOgMeta(params: OgParams & { metaTitle?: string; metaDescription?: string }): Partial<Metadata> {
   const imageUrl = buildOgImageUrl(params)
-  const title    = params.metaTitle    ?? params.title  ?? 'AXVO — Free Healthcare, Found in Seconds'
+  const title    = params.metaTitle    ?? params.title  ?? 'AXVO — Find free and low-cost health care'
   const desc     = params.metaDescription ?? params.sub ?? 'Find free clinics, sliding-scale care, and eligibility programs near you. No insurance required.'
 
   return {

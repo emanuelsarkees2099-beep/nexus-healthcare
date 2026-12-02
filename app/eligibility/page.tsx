@@ -278,9 +278,16 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
         else match = 8
         stateNote = `${STATES.find(s => s.abbr === a.state)?.name ?? a.state} expanded Medicaid — adults up to 138% FPL qualify.`
       } else {
-        if (fplPct <= 100) match = 55  // may qualify if parent/disabled
-        else match = 10
-        stateNote = `${STATES.find(s => s.abbr === a.state)?.name ?? a.state} has NOT expanded Medicaid. Adults without children rarely qualify.`
+        if (a.state === 'WI' && fplPct <= 100) {
+          // Wisconsin covers adults up to 100% FPL without the ACA expansion
+          match = 90
+          stateNote = 'Wisconsin has not adopted the ACA expansion, but BadgerCare Plus covers adults with incomes up to 100% FPL.'
+        } else {
+          // Non-expansion states rarely cover adults without children; parents
+          // only at very low incomes, or people with a disability.
+          match = fplPct <= 100 ? 15 : 5
+          stateNote = `${STATES.find(s => s.abbr === a.state)?.name ?? a.state} has not expanded Medicaid. Adults without children usually don’t qualify unless they have a disability; parents qualify only at very low incomes.`
+        }
       }
     }
     if (a.employment === 'unemployed') match = Math.min(99, match + 5)
@@ -290,7 +297,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <ShieldTick size={16} variant="Linear" />,
       match: Math.round(match),
       desc: 'Full health coverage: doctor visits, hospital stays, prescriptions, preventive care, and more. Covers most or all costs for qualifying individuals.',
-      savings: '$0 premium · $0–$3 copays',
+      savings: 'No or low premiums and copays',
       annualValue: 9600,
       url: getMedicaidUrl(a.state),
       highlights: ['No monthly premiums', 'Covers dental & vision (children)', 'Prescription coverage included'],
@@ -312,7 +319,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <Profile size={16} variant="Linear" />,
       match: Math.round(chipMatch),
       desc: `Children's Health Insurance Program covers kids up to ${highChip ? '300%' : '200%'} FPL in ${STATES.find(s => s.abbr === a.state)?.name ?? a.state}. Includes well-child visits, immunizations, dental, and vision.`,
-      savings: 'Low or $0 premiums · $0–$5 copays',
+      savings: 'Low or no premiums and copays',
       annualValue: 4800,
       url: getMedicaidUrl(a.state),
       highlights: ['Covers preventive care 100%', 'Dental and vision included', 'No coverage gaps between visits'],
@@ -374,7 +381,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: 'var(--accent)', icon: <Hospital size={16} variant="Linear" />,
       match: Math.round(fqhcMatch),
       desc: 'FQHCs are federally funded and legally required to serve everyone regardless of ability to pay. Sliding-scale fees based on income — often $0–$20 per visit.',
-      savings: '$0–$20/visit · sliding scale',
+      savings: 'Sliding-scale fee based on income',
       annualValue: 2000,
       url: 'https://findahealthcenter.hrsa.gov',
       highlights: ['Required by law to serve everyone', 'Primary care, dental, mental health', 'Bilingual staff at most centers'],
@@ -390,7 +397,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <Flash size={16} variant="Linear" />,
       match: Math.round(rxMatch),
       desc: 'Pharmaceutical manufacturers provide brand-name medications at no or low cost for uninsured and low-income patients. Over 3,000 drugs covered across 1,800+ programs.',
-      savings: 'Avg $200–$450/month in Rx',
+      savings: 'Free or low-cost medication if you qualify',
       annualValue: 3600,
       url: 'https://www.needymeds.org/pap',
       highlights: ['3,000+ medications covered', 'No insurance required', 'Apply directly with manufacturer'],
@@ -405,7 +412,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <RefreshCircle size={16} variant="Linear" />,
       match: Math.round(b340Match),
       desc: 'Get prescriptions at 25–50% below retail price at HRSA-participating clinics. Available at most FQHCs and covered entity pharmacies.',
-      savings: '25–50% off all medications',
+      savings: 'Discounted prescriptions at many health centers',
       annualValue: 800,
       url: 'https://www.hrsa.gov/opa/index.html',
       highlights: ['No application needed', 'Available at HRSA clinics', 'Covers brand & generic drugs'],
@@ -420,7 +427,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <Heart size={16} variant="Linear" />,
       match: Math.round(medMatch),
       desc: 'Federal health insurance for adults 65+ or those with qualifying disabilities. Part A (hospital) is usually free; Part B covers outpatient care.',
-      savings: '$0 Part A · ~$174/month Part B',
+      savings: '$0 Part A for most people · Part B premium about $203/month (2026)',
       annualValue: 7200,
       url: 'https://www.medicare.gov/basics/get-started-with-medicare',
       highlights: ['65+ or disability eligible', 'Low-Income Subsidy available', 'Medicare Savings Programs for premium help'],
@@ -434,7 +441,7 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       color: '#4F8EF0', icon: <TrendUp size={16} variant="Linear" />,
       match: Math.round(fplPct <= 100 ? 90 : 75),
       desc: 'Supplemental Nutrition Assistance Program helps low-income individuals and families buy food. Qualifying for SNAP often fast-tracks Medicaid eligibility.',
-      savings: `Avg $~${Math.round(200 / a.householdSize * 10) / 10}/month/person`,
+      savings: 'Monthly food benefit based on income and household size',
       annualValue: Math.round(200 * a.householdSize * 0.7),
       url: 'https://www.fns.usda.gov/snap/recipient/eligibility',
       highlights: ['130% FPL income limit', 'Automatic Medicaid pathway in many states', 'EBT card accepted at most grocery stores'],
@@ -1183,8 +1190,8 @@ export default function EligibilityPage() {
               { name: 'CHIP', icon: <Profile2User size={20} variant="Bulk" color="var(--accent)" />, who: 'Children under 19 in families that earn too much for Medicaid', covers: 'Comprehensive child health coverage with low or no premiums', income: 'Up to 200–300% FPL or more depending on state (about $54,600–$82,000/yr for a family of three in 2026)' },
               { name: 'ACA Marketplace', icon: <DollarCircle size={20} variant="Bulk" color="var(--accent)" />, who: 'Individuals and families above the Medicaid threshold', covers: 'Subsidized plans — premium tax credits lower the monthly cost, and some bronze plans are $0', income: 'Tax credits for most people at 100–400% FPL; none above 400% FPL under 2026 rules' },
               { name: 'HRSA / Free Clinics', icon: <Hospital size={20} variant="Bulk" color="var(--accent)" />, who: 'Anyone, regardless of income or insurance status', covers: 'Primary care, behavioral health, dental — on a sliding-scale or free basis', income: 'No income limit — sliding scale means you pay what you can' },
-              { name: 'Ryan White (HIV)', icon: <Heart size={20} variant="Bulk" color="var(--accent)" />, who: 'People living with HIV who are uninsured or underinsured', covers: 'Medical care, medications, support services — no cost or very low cost', income: 'Up to 500% FPL in most states; low-income served first' },
-              { name: 'Extra Help / LIS', icon: <Flash size={20} variant="Bulk" color="var(--accent)" />, who: 'Medicare enrollees with limited income and resources', covers: 'Helps pay Medicare Part D prescription drug costs — premiums, deductibles, copays', income: 'Up to 150% FPL (≈$23,475/yr single, $31,725/yr couple)' },
+              { name: 'Ryan White (HIV)', icon: <Heart size={20} variant="Bulk" color="var(--accent)" />, who: 'People living with HIV who are uninsured or underinsured', covers: 'Medical care, medications, support services — no cost or very low cost', income: 'Income limits vary by state, often 300–500% FPL' },
+              { name: 'Extra Help / LIS', icon: <Flash size={20} variant="Bulk" color="var(--accent)" />, who: 'Medicare enrollees with limited income and resources', covers: 'Helps pay Medicare Part D prescription drug costs — premiums, deductibles, copays', income: 'Up to 150% FPL (about $23,940/yr for one person in 2026), plus a resource limit' },
             ].map(prog => (
               <div key={prog.name} style={{ padding: '22px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', transition: 'border-color 0.2s' }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(79,142,240,0.30)')}
@@ -1214,10 +1221,10 @@ export default function EligibilityPage() {
           <h2 style={{ fontSize: 'clamp(20px, 3vw, 30px)', fontWeight: 700, letterSpacing: '-0.02em', marginBottom: '28px' }}>Common questions</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {[
-              { q: 'Is my information stored anywhere?', a: 'No. Your answers are calculated entirely in your browser. Nothing is sent to any server. AXVO has no account system and stores no personal data.' },
+              { q: 'Is my information stored anywhere?', a: 'No. Your eligibility answers are calculated entirely in your browser and are not sent to AXVO or anyone else.' },
               { q: 'What is the Federal Poverty Level (FPL)?', a: 'The FPL is a federal measure used to determine eligibility for many programs. In 2026, 100% FPL is $15,960 a year for one person and $33,000 for a family of four in the 48 contiguous states and DC (higher in Alaska and Hawaii). Programs like Medicaid and ACA subsidies use this threshold.' },
               { q: 'I got results but don\'t know how to apply — what next?', a: 'Each result includes a direct link to apply or learn more. For free clinics, you can use the Clinic Finder to locate one near you — no referral or insurance needed.' },
-              { q: 'Can immigrants use these programs?', a: 'It depends on the program and immigration status. HRSA-funded free clinics serve everyone regardless of status. Medicaid eligibility varies by state and status. Emergency Medicaid is available in all states. AXVO shows you what applies.' },
+              { q: 'Can immigrants use these programs?', a: 'It depends on the program and immigration status. HRSA-funded health centers serve everyone regardless of status. Medicaid eligibility varies by state and status, and Emergency Medicaid is available in all states. A health center or enrollment navigator can tell you which programs apply to you.' },
             ].map((item, i) => (
               <div key={i} style={{ padding: '18px 22px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px' }}>
                 <div style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px', color: '#eef4f5' }}>{item.q}</div>

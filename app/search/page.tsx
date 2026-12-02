@@ -440,7 +440,7 @@ function SearchResults() {
       }
     : source === 'hrsa'
     ? {
-        label: 'HRSA Verified FQHCs',
+        label: 'HRSA-funded health centers',
         icon: <ShieldTick size={9} color="currentColor" variant="TwoTone" aria-hidden="true" />,
         tooltip: 'Federally Qualified Health Centers listed in HRSA (Health Resources & Services Administration) data. FQHCs receive federal funding and must serve every patient regardless of ability to pay, with fees on a sliding scale based on income.',
         color: '#4F8EF0',
@@ -1180,8 +1180,8 @@ function SearchResults() {
           }}>
             <Hospital size={15} color="var(--accent)" style={{ marginTop: '2px', flexShrink: 0 }} />
             <div style={{ fontSize: '12px', color: 'var(--text-2)', lineHeight: 1.75, fontFamily: 'var(--font-inter)' }}>
-              <strong style={{ color: 'var(--text)', fontWeight: 600 }}>Results ranked by affordability score.</strong>{' '}
-              <span style={{ color: 'var(--accent)' }}>Likely Free</span> = FQHCs and NAFC clinics with sliding-scale or no-cost care.{' '}
+              <strong style={{ color: 'var(--text)', fontWeight: 600 }}>Results are sorted by distance.</strong>{' '}
+              <span style={{ color: 'var(--accent)' }}>Free or sliding scale</span> = community health centers and free clinics.{' '}
               Sources:{' '}
               <a href="https://findahealthcenter.hrsa.gov" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>HRSA</a>,{' '}
               <a href="https://nafcclinics.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>NAFC</a>,{' '}

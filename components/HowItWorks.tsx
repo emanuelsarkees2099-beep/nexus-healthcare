@@ -15,12 +15,12 @@ const STEPS = [
   },
   {
     num: '02',
-    title: 'Get matched to the right care',
-    body: 'AXVO ranks free clinics, telehealth, and eligibility programs by distance and how affordable they are likely to be.',
+    title: 'See your options',
+    body: 'AXVO lists nearby clinics that offer the care you need, closest first, and labels each one as a health center, free clinic, or other provider.',
   },
   {
     num: '03',
-    title: 'Book, call, or walk in',
+    title: 'Call or visit',
     body: 'See hours, phone numbers, and directions — then call ahead to confirm before you go.',
   },
 ]
@@ -131,7 +131,7 @@ function Panel2() {
         See care options &rarr;
       </button>
       <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontFamily: 'var(--font-inter)' }}>
-        Available in 4 languages
+        Call ahead to confirm hours
       </div>
     </div>
   )
@@ -288,19 +288,7 @@ export default function HowItWorks() {
               fontWeight: 700, lineHeight: 1.1, letterSpacing: '-0.03em',
               marginBottom: '1rem',
             }}>
-              {['Three', 'steps', 'to'].map(w => (
-                <span key={w} className="reveal-word" style={{ marginRight: '0.28em' }}>
-                  <span className="reveal-word-inner">{w}</span>
-                </span>
-              ))}
-              <span className="reveal-word" style={{ marginRight: '0.28em' }}>
-                <span className="reveal-word-inner">
-                  <em className="text-vital" style={{ fontStyle: 'normal' }}>real</em>
-                </span>
-              </span>
-              <span className="reveal-word">
-                <span className="reveal-word-inner">care</span>
-              </span>
+              Three steps to care
             </h2>
             <p style={{
               fontSize: '15px', color: 'var(--text-2)', maxWidth: '440px',
