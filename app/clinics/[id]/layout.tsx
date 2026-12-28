@@ -7,8 +7,7 @@
  *   "Free care at [Clinic Name] — [City, State] — found on AXVO"
  */
 import type { Metadata } from 'next'
-
-const BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'
+import { INTERNAL_BASE_URL } from '@/lib/internal-url'
 
 interface LayoutProps {
   params: Promise<{ id: string }>
@@ -23,7 +22,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   let clinicServices: string[] = []
 
   try {
-    const res = await fetch(`${BASE}/api/clinics?id=${encodeURIComponent(id)}`, {
+    const res = await fetch(`${INTERNAL_BASE_URL}/api/clinics?id=${encodeURIComponent(id)}`, {
       next: { revalidate: 3600 },
     })
     if (res.ok) {
