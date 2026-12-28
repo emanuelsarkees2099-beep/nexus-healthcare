@@ -42,15 +42,21 @@ export default function AuthCallbackPage() {
 
     // PKCE flow — exchange the code using the code_verifier in localStorage
     if (code) {
-      supabase.auth
-        .exchangeCodeForSession(code)
+      // supabase-js can exchange this code itself on startup (detectSessionInUrl).
+      // A second exchange then fails with "PKCE code verifier not found", so use
+      // the session if it already exists and only exchange when it does not.
+      supabase.auth.getSession()
+        .then(async ({ data: existing }) => {
+          if (existing.session) return { data: existing, error: null }
+          return supabase.auth.exchangeCodeForSession(code)
+        })
         .then(async ({ data, error: err }) => {
           if (err) {
             setErrorMsg(err.message)
             setStatus('error')
             return
           }
-          const user = data.session?.user ?? data.user
+          const user = data.session?.user
           if (user) await ensureUserProfile(supabase, user).catch(err => console.error('[auth/callback] ensureUserProfile failed:', err))
           window.location.href = safeNext
         })
