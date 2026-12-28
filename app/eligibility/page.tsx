@@ -237,7 +237,6 @@ interface EligibleProgram {
   match:       number   // 0–100 confidence
   desc:        string
   savings:     string
-  annualValue: number
   url:         string
   highlights:  string[]
   stateNote?:  string
@@ -261,11 +260,11 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
     if (a.hasPregnancy) {
       // Pregnancy Medicaid: 200–250% FPL in most states
       match = fplPct <= 200 ? 97 : fplPct <= 250 ? 88 : 55
-      stateNote = 'Pregnancy Medicaid covers prenatal, delivery, and 60 days postpartum.'
+      stateNote = 'Pregnancy Medicaid covers prenatal care and delivery, and most states continue coverage for 12 months after birth.'
     } else if (a.hasChildren) {
       // Children: Medicaid ≤100% FPL, CHIP 100-200%+ in most states
       if (fplPct <= 100) match = 96
-      else if (fplPct <= 138) match = expanded ? 92 : 68
+      else if (fplPct <= 138) match = 92   // children qualify to at least 138% FPL in every state
       else if (fplPct <= 200) match = 72
       else if (fplPct <= 300) match = highChip ? 60 : 25
       stateNote = `Children's Medicaid covers doctor visits, dental, vision, prescriptions, and preventive care.`
@@ -298,7 +297,6 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       match: Math.round(match),
       desc: 'Full health coverage: doctor visits, hospital stays, prescriptions, preventive care, and more. Covers most or all costs for qualifying individuals.',
       savings: 'No or low premiums and copays',
-      annualValue: 9600,
       url: getMedicaidUrl(a.state),
       highlights: ['No monthly premiums', 'Covers dental & vision (children)', 'Prescription coverage included'],
       stateNote,
@@ -320,7 +318,6 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       match: Math.round(chipMatch),
       desc: `Children's Health Insurance Program covers kids up to ${highChip ? '300%' : '200%'} FPL in ${STATES.find(s => s.abbr === a.state)?.name ?? a.state}. Includes well-child visits, immunizations, dental, and vision.`,
       savings: 'Low or no premiums and copays',
-      annualValue: 4800,
       url: getMedicaidUrl(a.state),
       highlights: ['Covers preventive care 100%', 'Dental and vision included', 'No coverage gaps between visits'],
     })
@@ -351,7 +348,6 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       match: Math.round(acaMatch),
       desc: 'Premium tax credits lower your monthly premium for a Marketplace plan, and some bronze plans can cost $0. Plans cover doctor visits, prescriptions, hospital care, and preventive care.',
       savings: monthlyEst === null ? 'No premium tax credit at this income' : `About $${monthlyEst}/month for a benchmark silver plan (2026 rules)`,
-      annualValue: fplPct <= 200 ? 5400 : fplPct <= 400 ? 3200 : 1400,
       url: getAcaUrl(a.state),
       highlights: [
         hasStateExchange
@@ -380,11 +376,10 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       id: 'fqhc', name: 'HRSA Federally Qualified Health Center', tag: 'Federal',
       color: 'var(--accent)', icon: <Hospital size={16} variant="Linear" />,
       match: Math.round(fqhcMatch),
-      desc: 'FQHCs are federally funded and legally required to serve everyone regardless of ability to pay. Sliding-scale fees based on income — often $0–$20 per visit.',
+      desc: 'FQHCs are federally funded and legally required to serve everyone regardless of ability to pay. Fees are on a sliding scale based on your income and household size.',
       savings: 'Sliding-scale fee based on income',
-      annualValue: 2000,
       url: 'https://findahealthcenter.hrsa.gov',
-      highlights: ['Required by law to serve everyone', 'Primary care, dental, mental health', 'Bilingual staff at most centers'],
+      highlights: ['Required by law to serve everyone', 'Primary care, dental, mental health', 'Ask about interpreter services'],
     })
   }
 
@@ -396,11 +391,10 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       id: 'needy', name: 'Patient Assistance Programs (PAP)', tag: 'Rx',
       color: '#4F8EF0', icon: <Flash size={16} variant="Linear" />,
       match: Math.round(rxMatch),
-      desc: 'Pharmaceutical manufacturers provide brand-name medications at no or low cost for uninsured and low-income patients. Over 3,000 drugs covered across 1,800+ programs.',
+      desc: 'Pharmaceutical manufacturers provide brand-name medications at no or low cost for uninsured and low-income patients. Each program sets its own rules; NeedyMeds lets you search by drug name.',
       savings: 'Free or low-cost medication if you qualify',
-      annualValue: 3600,
       url: 'https://www.needymeds.org/pap',
-      highlights: ['3,000+ medications covered', 'No insurance required', 'Apply directly with manufacturer'],
+      highlights: ['Search by medication name', 'No insurance required', 'Apply directly with manufacturer'],
     })
   }
 
@@ -411,11 +405,10 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       id: '340b', name: '340B Drug Pricing Program', tag: 'Federal',
       color: '#4F8EF0', icon: <RefreshCircle size={16} variant="Linear" />,
       match: Math.round(b340Match),
-      desc: 'Get prescriptions at 25–50% below retail price at HRSA-participating clinics. Available at most FQHCs and covered entity pharmacies.',
+      desc: 'Many health centers buy drugs at reduced 340B prices and may pass savings on to patients. Ask the center’s pharmacy what you would pay.',
       savings: 'Discounted prescriptions at many health centers',
-      annualValue: 800,
       url: 'https://www.hrsa.gov/opa/index.html',
-      highlights: ['No application needed', 'Available at HRSA clinics', 'Covers brand & generic drugs'],
+      highlights: ['Usually requires being a patient there', 'Offered through many health centers', 'Discounts vary by pharmacy'],
     })
   }
 
@@ -428,7 +421,6 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       match: Math.round(medMatch),
       desc: 'Federal health insurance for adults 65+ or those with qualifying disabilities. Part A (hospital) is usually free; Part B covers outpatient care.',
       savings: '$0 Part A for most people · Part B premium about $203/month (2026)',
-      annualValue: 7200,
       url: 'https://www.medicare.gov/basics/get-started-with-medicare',
       highlights: ['65+ or disability eligible', 'Low-Income Subsidy available', 'Medicare Savings Programs for premium help'],
     })
@@ -440,11 +432,10 @@ function calcEligibility(a: WizardAnswers): EligibleProgram[] {
       id: 'snap', name: 'SNAP (Food Assistance)', tag: 'Federal',
       color: '#4F8EF0', icon: <TrendUp size={16} variant="Linear" />,
       match: Math.round(fplPct <= 100 ? 90 : 75),
-      desc: 'Supplemental Nutrition Assistance Program helps low-income individuals and families buy food. Qualifying for SNAP often fast-tracks Medicaid eligibility.',
+      desc: 'Supplemental Nutrition Assistance Program helps low-income individuals and families buy food. Rules vary by state, so check with your state agency.',
       savings: 'Monthly food benefit based on income and household size',
-      annualValue: Math.round(200 * a.householdSize * 0.7),
       url: 'https://www.fns.usda.gov/snap/recipient/eligibility',
-      highlights: ['130% FPL income limit', 'Automatic Medicaid pathway in many states', 'EBT card accepted at most grocery stores'],
+      highlights: ['130% FPL income limit', 'Apply through your state agency', 'EBT card accepted at most grocery stores'],
     })
   }
 
@@ -482,28 +473,6 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
 /* ════════════════════════════════════════════════════════════
    ANIMATED COUNTER
    ════════════════════════════════════════════════════════════ */
-function Counter({ target, prefix = '$', suffix = '' }: { target: number; prefix?: string; suffix?: string }) {
-  const [val, setVal] = useState(0)
-  const { ref, visible } = useReveal(0.2)
-  useEffect(() => {
-    if (!visible) return
-    const dur = 2200; const start = performance.now()
-    const step = (now: number) => {
-      const p = Math.min((now - start) / dur, 1)
-      const ease = 1 - Math.pow(1 - p, 4)
-      setVal(Math.floor(ease * target))
-      if (p < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-    // rAF is paused in background tabs and some low-power modes, which left
-    // the results headline stuck at "$0 per year". Always land on the real
-    // number even if no animation frame ever fires.
-    const done = setTimeout(() => setVal(target), dur + 100)
-    return () => clearTimeout(done)
-  }, [visible, target])
-  return <span ref={ref}>{prefix}{val.toLocaleString()}{suffix}</span>
-}
-
 /* ════════════════════════════════════════════════════════════
    MATCH RING
    ════════════════════════════════════════════════════════════ */
@@ -620,7 +589,6 @@ export default function EligibilityPage() {
 
   if (!mounted) return null
 
-  const totalAnnual = results.reduce((sum, p) => sum + Math.round((p.annualValue * p.match) / 100), 0)
 
   /* ── step content ────────────────────────────────── */
   const renderStep = () => {
@@ -886,8 +854,7 @@ export default function EligibilityPage() {
             </h2>
             {results.length > 0 && (
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6 }}>
-                Rough estimate of what these programs could be worth to you:&nbsp;
-                <strong style={{ color: 'var(--accent)' }}><Counter target={totalAnnual} /></strong> a year. Your actual savings depend on your situation.
+                This is a screening estimate. Each program makes the final decision when you apply.
               </p>
             )}
           </div>

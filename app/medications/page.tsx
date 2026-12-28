@@ -28,7 +28,7 @@ type Drug = {
 const GENERIC_HOW = 'Generic. Usually inexpensive with a discount coupon or from Cost Plus Drugs.'
 
 const DRUGS: Drug[] = [
-  { name: 'Insulin', detail: 'Humalog, Novolog, Lantus', category: 'Diabetes', how: 'Lilly, Novo Nordisk, and Sanofi each offer programs that cap many insulins at $35 a month.', program: { name: 'Lilly Insulin Value Program', url: 'https://www.lillyinsulinvalue.com' }, priceUrl: 'https://www.goodrx.com/insulin' },
+  { name: 'Insulin', detail: 'Humalog, Novolog, Lantus', category: 'Diabetes', how: 'Lilly, Novo Nordisk, and Sanofi each offer programs that cap many insulins at $35 a month.', program: { name: 'Lilly Insulin Value Program', url: 'https://insulins.lilly.com/lilly-insulin-value-program' }, priceUrl: 'https://www.goodrx.com/insulin' },
   { name: 'Metformin', detail: 'Generic Glucophage', category: 'Diabetes', how: GENERIC_HOW, priceUrl: 'https://www.goodrx.com/metformin' },
   { name: 'Ozempic', detail: 'Semaglutide', category: 'Diabetes', how: 'Novo Nordisk’s assistance program covers Ozempic for people who qualify by income. Wegovy is not included.', program: { name: 'Novo Nordisk PAP', url: 'https://www.novocare.com/psp/PAP.html' }, priceUrl: 'https://www.goodrx.com/ozempic' },
   { name: 'Trulicity', detail: 'Dulaglutide', category: 'Diabetes', how: 'Lilly Cares provides it free to people who qualify by income.', program: { name: 'Lilly Cares', url: 'https://www.lillycares.com' }, priceUrl: 'https://www.goodrx.com/trulicity' },
@@ -41,7 +41,7 @@ const DRUGS: Drug[] = [
   { name: 'Escitalopram', detail: 'Generic Lexapro', category: 'Mental health', how: GENERIC_HOW, priceUrl: 'https://www.goodrx.com/escitalopram' },
   { name: 'Lisdexamfetamine', detail: 'Generic Vyvanse', category: 'Mental health', how: 'A generic version has been available since 2023 and costs far less than the brand.', priceUrl: 'https://www.goodrx.com/vyvanse' },
   { name: 'Albuterol inhaler', detail: 'Generic ProAir, Ventolin', category: 'Breathing', how: GENERIC_HOW, priceUrl: 'https://www.goodrx.com/albuterol' },
-  { name: 'Advair or Symbicort', detail: 'Inhaled steroid combinations', category: 'Breathing', how: 'GSK (Advair) and AstraZeneca (Symbicort, through AZ&Me) run assistance programs for people who qualify.', program: { name: 'AZ&Me', url: 'https://www.azandmeassistance.com' }, priceUrl: 'https://www.goodrx.com/advair' },
+  { name: 'Advair or Symbicort', detail: 'Inhaled steroid combinations', category: 'Breathing', how: 'GSK (Advair) and AstraZeneca (Symbicort, through AZ&Me) run assistance programs for people who qualify.', program: { name: 'AZ&Me', url: 'https://www.azandme.com' }, priceUrl: 'https://www.goodrx.com/advair' },
   { name: 'Levothyroxine', detail: 'Generic Synthroid', category: 'Other', how: GENERIC_HOW, priceUrl: 'https://www.goodrx.com/levothyroxine' },
   { name: 'Omeprazole', detail: 'Generic Prilosec', category: 'Other', how: 'Generic, and also sold over the counter.', priceUrl: 'https://www.goodrx.com/omeprazole' },
   { name: 'Humira', detail: 'Adalimumab', category: 'Other', how: 'myAbbVie Assist provides it free to people who qualify. Lower-cost biosimilars are also available.', program: { name: 'myAbbVie Assist', url: 'https://www.abbvie.com/patients/patient-assistance.html' }, priceUrl: 'https://www.goodrx.com/humira' },
