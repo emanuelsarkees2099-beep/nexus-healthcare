@@ -9,6 +9,8 @@
 import type { Metadata } from 'next'
 import { INTERNAL_BASE_URL } from '@/lib/internal-url'
 
+const PUBLIC_BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'
+
 interface LayoutProps {
   params: Promise<{ id: string }>
 }
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   const desc     = `Free${clinicServices.length ? ` ${clinicServices.slice(0, 2).join(' & ')}` : ''} care at ${clinicName}${location ? ` in ${location}` : ''}. No insurance required. Found on AXVO — the free healthcare finder.`
 
   // Per-clinic OG image via /api/og edge function
-  const ogImg = `${BASE}/api/og?clinic=${encodeURIComponent(clinicName)}${location ? `&city=${encodeURIComponent(location)}` : ''}`
+  const ogImg = `${PUBLIC_BASE}/api/og?clinic=${encodeURIComponent(clinicName)}${location ? `&city=${encodeURIComponent(location)}` : ''}`
 
   return {
     title,
