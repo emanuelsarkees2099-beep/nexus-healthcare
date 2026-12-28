@@ -1,0 +1,63 @@
+# Scheduled jobs for hosting outside Vercel (Render free tier).
+#
+# 1. Keep-awake: Render's free web service sleeps after 15 minutes without
+#    traffic and then takes ~1 minute to wake. A request every 10 minutes
+#    keeps it responsive (about 720 instance-hours a month, inside the free
+#    750). GitHub Actions minutes are free for public repositories.
+# 2. The cron jobs that vercel.json used to run, called the same way Vercel
+#    did: GET with `Authorization: Bearer $CRON_SECRET`.
+#
+# Requires the repository secret CRON_SECRET (same value as on the host).
+# GitHub may delay scheduled runs by a few minutes, and disables schedules in
+# repositories with no commits for 60 days.
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # keep-awake
+    - cron: '0 2 * * 0'      # refresh-clinics (Sunday)
+    - cron: '0 3 * * 1'      # broken-links (Monday)
+    - cron: '0 8 * * 1'      # weekly-digest (Monday)
+    - cron: '0 10 * * 1'     # health-checkin (Monday)
+    - cron: '0 9 * * *'      # crisis-followup (daily)
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'Cron path to run now, e.g. /api/cron/weekly-digest (blank = keep-awake ping)'
+        required: false
+
+env:
+  SITE_URL: https://www.axvohealth.com
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pick the job for this schedule
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            '0 2 * * 0')  echo "path=/api/cron/refresh-clinics" >> "$GITHUB_OUTPUT" ;;
+            '0 3 * * 1')  echo "path=/api/cron/broken-links"    >> "$GITHUB_OUTPUT" ;;
+            '0 8 * * 1')  echo "path=/api/cron/weekly-digest"   >> "$GITHUB_OUTPUT" ;;
+            '0 10 * * 1') echo "path=/api/cron/health-checkin"  >> "$GITHUB_OUTPUT" ;;
+            '0 9 * * *')  echo "path=/api/cron/crisis-followup" >> "$GITHUB_OUTPUT" ;;
+            *)            echo "path=${{ github.event.inputs.path }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Keep the site awake
+        if: steps.pick.outputs.path == ''
+        run: curl -sS -o /dev/null -w "%{http_code}\n" --max-time 90 "$SITE_URL/"
+
+      - name: Run cron job
+        if: steps.pick.outputs.path != ''
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -sS -o response.txt -w "%{http_code}" --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$SITE_URL${{ steps.pick.outputs.path }}")
+          echo "HTTP $code"
+          head -c 500 response.txt
+          [ "$code" -lt 400 ]
