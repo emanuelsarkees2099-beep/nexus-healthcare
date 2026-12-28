@@ -133,7 +133,6 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
     } catch { /* ignore */ }
   }, [clinic])
 
-  const score = clinic.affordability_score ?? (clinic.free ? 95 : clinic.sliding_scale ? 72 : 40)
   const aLabel: AffordabilityLabel = clinic.affordability_label ?? (clinic.free ? 'likely-free' : clinic.sliding_scale ? 'low-cost' : 'standard')
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name} ${clinic.address} ${clinic.city} ${clinic.state}`)}`
   /* N6: Equity score */
@@ -294,13 +293,9 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
             {clinic.city}, {clinic.state} {clinic.zip}
           </p>
 
-          {/* Affordability score */}
+          {/* Cost label */}
           <div style={{ marginBottom: '24px', maxWidth: '480px' }}>
-            <AffordabilityBar
-              score={score}
-              label={aLabel}
-              reasons={clinic.affordability_reasons}
-            />
+            <AffordabilityBar label={aLabel} />
           </div>
 
           {/* CTA buttons */}

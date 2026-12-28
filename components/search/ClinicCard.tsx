@@ -275,7 +275,6 @@ export default function ClinicCard({
 
   const openStatus = isOpenNow(clinic.hours)
 
-  const score  = clinic.affordability_score ?? (clinic.free ? 95 : clinic.sliding_scale ? 72 : 40)
   const aLabel: AffordabilityLabel = clinic.affordability_label ?? (clinic.free ? 'likely-free' : clinic.sliding_scale ? 'low-cost' : 'standard')
   const freshness = freshnessLabel(clinic.verified_at)
 
@@ -552,9 +551,9 @@ export default function ClinicCard({
           <AvailabilitySignal clinicId={clinic.id} clinicName={clinic.name} variant="compact" />
         </div>
 
-        {/* Affordability bar */}
+        {/* Cost label */}
         <div style={{ marginBottom: 10 }}>
-          <AffordabilityBar score={score} label={aLabel} reasons={clinic.affordability_reasons} compact />
+          <AffordabilityBar label={aLabel} compact />
         </div>
 
         {/* Services */}

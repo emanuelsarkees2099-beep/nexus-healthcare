@@ -135,7 +135,7 @@ export default function MethodologyPage() {
           <strong style={{ color: 'rgba(255,255,255,0.75)' }}>Legal foundation:</strong> Under Section 330 of the Public Health Service Act (42 U.S.C. § 254b) and HRSA program requirements, HRSA-funded health centers must serve patients regardless of ability to pay and offer a sliding fee discount based on income. Patients at or below 100% of the Federal Poverty Level receive a full discount or pay only a nominal fee.
         </div>
         <p style={p}>
-          HRSA sites receive an affordability score of 95/100. Search results are cached for up to 1 hour.
+          HRSA sites are labeled free or sliding scale. Search results are cached for up to 1 hour.
         </p>
 
         <h3 style={h3}>1.2 NAFC Member Clinics (Secondary)</h3>
@@ -146,7 +146,7 @@ export default function MethodologyPage() {
           AXVO includes a hand-compiled list of nearly 300 free and charitable clinics drawn from the NAFC directory and individual clinic websites. It is stored in <span style={code}>lib/nafc-clinics.ts</span> and searched in memory by distance. Because it is compiled by hand, some entries may be out of date.
         </p>
         <p style={p}>
-          NAFC clinics receive an affordability score of 90/100. They are labeled "FREE CLINIC" in the UI to distinguish them from FQHCs.
+          NAFC clinics are labeled "FREE CLINIC" in the UI to distinguish them from FQHCs.
         </p>
 
         <h3 style={h3}>1.3 OpenStreetMap Overpass API (Supplementary)</h3>
@@ -172,7 +172,7 @@ export default function MethodologyPage() {
             <tr>
               <th style={th}>Source</th>
               <th style={th}>Coverage</th>
-              <th style={th}>Affording Score</th>
+              <th style={th}>Internal score</th>
               <th style={th}>Cache TTL</th>
               <th style={th}>Authority</th>
             </tr>
@@ -198,7 +198,7 @@ export default function MethodologyPage() {
         <span style={{ ...pill, marginBottom: '12px' }}>Section 2</span>
         <h2 style={h2}>Affordability Scoring Model</h2>
         <p style={p}>
-          Every non-HRSA clinic is scored on a 0–100 affordability scale. This score determines whether a clinic appears in results, its sort order relative to other clinics, and the label shown in the UI (LIKELY FREE / LOW COST / STANDARD).
+          Every non-HRSA clinic is scored on a 0–100 affordability scale. The score is used internally and is not shown on the site. It determines whether a clinic appears in results and which label it gets (LIKELY FREE / LOW COST / STANDARD).
         </p>
         <p style={p}>
           The model begins with a base score of 40 and applies additive and subtractive adjustments based on signals extracted from the clinic name and OpenStreetMap tags. The weights are AXVO’s own rules of thumb based on common naming conventions, not a validated research model.
