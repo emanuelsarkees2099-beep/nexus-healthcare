@@ -219,8 +219,8 @@ const QUESTIONS: Question[] = [
     type: 'options',
     id: 'language',
     question: 'What language do you prefer?',
-    subtext: 'We\'ll filter for providers who speak your language.',
-    unlock: 'Bilingual providers',
+    subtext: 'Tell us which language is easiest for you.',
+    unlock: 'Language preference',
     options: [
       { value: 'english', label: 'English',            icon: <Global size={18} color="currentColor" variant="TwoTone" /> },
       { value: 'spanish', label: 'Spanish / Español',  icon: <Global size={18} color="currentColor" variant="TwoTone" /> },

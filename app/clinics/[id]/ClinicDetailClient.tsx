@@ -138,25 +138,6 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name} ${clinic.address} ${clinic.city} ${clinic.state}`)}`
   /* N6: Equity score */
 
-  /* ── Real-time Open Now ── */
-  const openNow = (() => {
-    if (!clinic.hours) return null
-    const now   = new Date()
-    const day   = now.getDay()  // 0=Sun
-    const h     = now.getHours()
-    const lower = clinic.hours.toLowerCase()
-    // Simple heuristic: look for "24 hours" / "24/7"
-    if (lower.includes('24') || lower.includes('all day')) return true
-    // Closed weekend keywords
-    const isWeekend = day === 0 || day === 6
-    if (isWeekend && lower.includes('mon') && !lower.includes('sat')) return false
-    // Common 8am–5pm pattern
-    if (lower.match(/8[:\s]?a\.?m/i) || lower.match(/9[:\s]?a\.?m/i)) {
-      return h >= 8 && h < 17
-    }
-    return null // unknown
-  })()
-
   /* ── #44: JSON-LD structured data — MedicalClinic + HealthcareOrganization ── */
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -294,21 +275,6 @@ export default function ClinicDetailClient({ clinic }: { clinic: Clinic }) {
                 fontSize: '11px', color: 'var(--text-3)', fontFamily: 'var(--font-inter)',
               }}>
                 {clinic.type}
-              </div>
-            )}
-            {/* Real-time open now indicator */}
-            {openNow !== null && (
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: '5px',
-                background: openNow ? 'rgba(79,142,240,0.08)' : 'rgba(248,113,113,0.08)',
-                border: openNow ? '1px solid rgba(79,142,240,0.22)' : '1px solid rgba(248,113,113,0.22)',
-                borderRadius: '100px', padding: '4px 10px',
-                fontSize: '11px', fontWeight: 600,
-                color: openNow ? 'var(--green-pulse)' : 'var(--coral)',
-                fontFamily: 'var(--font-inter)',
-              }}>
-                <div style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor', flexShrink: 0 }} />
-                {openNow ? 'Open now' : 'Closed now'}
               </div>
             )}
 

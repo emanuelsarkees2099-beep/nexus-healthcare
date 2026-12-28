@@ -50,7 +50,7 @@ const CMD_ITEMS: CmdItem[] = [
   {
     id: 'chw',
     label: 'Community Health Workers',
-    description: 'Connect with a verified CHW who speaks your language',
+    description: 'Find community health worker programs',
     href: '/chw',
     icon: <Profile2User size={15} variant="Linear" color="var(--text-2)" />,
     category: 'Core',
