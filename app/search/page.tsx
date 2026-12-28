@@ -7,15 +7,14 @@ import AppShell from '@/components/AppShell'
 import EmergencyEscalation from '@/components/EmergencyEscalation'
 import { createClientClient } from '@/lib/auth-client'
 import { useI18n } from '@/components/I18nContext'
-import { isOpenNow } from '@/lib/search-utils'
 import { computeMatchScore } from '@/lib/match-engine'
 import type { MatchInput, MatchScore } from '@/lib/match-engine'
 import {
   SearchNormal1, Location, CloseCircle, Hospital,
   Heart, Health, Eye, Profile,
   InfoCircle, Printer,
-  Clock, Flash, ArrowRight, RefreshCircle, ShieldTick, Global,
-  Filter, Message,
+  Flash, ArrowRight, RefreshCircle, ShieldTick, Global,
+  Filter,
 } from 'iconsax-react'
 /* P3 — standardized skeleton */
 import { SkeletonClinicCard, SKELETON_STYLES } from '@/components/ui/Skeleton'
@@ -60,24 +59,8 @@ const RADIUS_OPTIONS = [
 
 /* ── Main search component ────────────────────────────────────────── */
 
-/* E8 — locale → expected language keyword in clinic data */
-const LOCALE_LANGUAGE_MAP: Record<string, string> = {
-  es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic',
-  vi: 'Vietnamese', ko: 'Korean', pt: 'Portuguese', ru: 'Russian',
-  ht: 'Creole', tl: 'Tagalog', pl: 'Polish', de: 'German',
-  fa: 'Farsi', ur: 'Urdu', hi: 'Hindi', am: 'Amharic',
-}
-
-function clinicHasLanguage(clinic: Clinic, lang: string): boolean {
-  const lower = lang.toLowerCase()
-  return (
-    clinic.services?.some(s => s.toLowerCase().includes(lower)) === true ||
-    clinic.name.toLowerCase().includes(lower)
-  )
-}
-
 function SearchResults() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const searchParams = useSearchParams()
   const router       = useRouter()
   const supabase     = createClientClient()
@@ -103,12 +86,10 @@ function SearchResults() {
   const [savingId,      setSavingId]      = useState<string | null>(null)
   const [authToken,     setAuthToken]     = useState<string | null>(null)
   const [savedCount,    setSavedCount]    = useState(0)
-  const [openNowFilter, setOpenNowFilter] = useState(false)
   const [bridgeClinic,  setBridgeClinic]  = useState<string | null>(null)   // N5: insurance bridge toast
   const [visiblePage,   setVisiblePage]   = useState(1)                      // pagination
   const [showMatchForm, setShowMatchForm] = useState(false)                  // Phase 2.1: guided match form
   const heroWords = [true, true, true, true]
-  const [langFilter, setLangFilter] = useState('')
 
   const PAGE_SIZE = 25
 
@@ -319,14 +300,9 @@ function SearchResults() {
   let results = clinics
 
 
-  // Language filter chip — hard-filter when user explicitly selects a language
-  if (langFilter) results = results.filter(c => clinicHasLanguage(c, langFilter))
-
-  // E8 — language-matched care: boost language-concordant providers to the top
-  const targetLanguage = lang !== 'en' ? (LOCALE_LANGUAGE_MAP[lang as keyof typeof LOCALE_LANGUAGE_MAP] ?? null) : null
 
   // Phase 2.1 — match score sort: when match params are active, sort by computed match score
-  // otherwise fall back to language boost → affordability order from API
+  // otherwise keep the API order
   let matchScores: Map<string, MatchScore> | null = null
   if (matchInput) {
     const scored = results.map(c => ({ clinic: c, score: computeMatchScore(c, matchInput) }))
@@ -334,21 +310,13 @@ function SearchResults() {
     results = scored.map(s => s.clinic)
     const entries: [string, MatchScore][] = scored.map(s => [String(s.clinic.id), s.score])
     matchScores = new Map(entries)
-  } else if (targetLanguage) {
-    results = [...results].sort((a, b) => {
-      const aMatch = clinicHasLanguage(a, targetLanguage) ? 1 : 0
-      const bMatch = clinicHasLanguage(b, targetLanguage) ? 1 : 0
-      return bMatch - aMatch
-    })
   }
 
   /* Paginate: show PAGE_SIZE × page clinics at a time */
   const pagedResults = results.slice(0, visiblePage * PAGE_SIZE)
   const hasMore      = results.length > pagedResults.length
 
-  const visibleCount = openNowFilter
-    ? results.filter(c => isOpenNow(c.hours) !== false).length
-    : results.length
+  const visibleCount = results.length
 
   /* #41 — Rich source attribution badges with tooltips */
   type SourceBadgeConfig = { label: string; icon: React.ReactNode; tooltip: string; color: string; borderColor: string; bg: string } | null
@@ -488,7 +456,7 @@ function SearchResults() {
             {[
               { icon: <ShieldTick size={13} color="var(--accent)" variant="TwoTone" />, text: '18,900+ clinic sites' },
               { icon: <Flash size={13} color="#4F8EF0" variant="TwoTone" />, text: 'All free or sliding-scale' },
-              { icon: <Global size={13} color="#4F8EF0" variant="TwoTone" />, text: '50+ languages served' },
+              { icon: <Global size={13} color="#4F8EF0" variant="TwoTone" />, text: 'No account needed' },
             ].map(s => (
               <div key={s.text} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-3)', fontFamily: 'var(--font-inter)' }}>
                 {s.icon} {s.text}
@@ -596,19 +564,6 @@ function SearchResults() {
               <f.Icon size={13} color={activeFilter === f.id ? 'var(--accent)' : 'rgba(255,255,255,0.50)'} variant="Linear" /> {f.label}
             </button>
           ))}
-          {/* Language filter chip */}
-          {(['Spanish', 'French', 'Chinese', 'Arabic', 'Vietnamese'] as const).map(lang => (
-            <button
-              key={lang}
-              onClick={() => setLangFilter(f => f === lang ? '' : lang)}
-              className={`filter-pill${langFilter === lang ? ' active' : ''}`}
-              style={{ display: langFilter && langFilter !== lang ? 'none' : 'inline-flex', alignItems: 'center', gap: '5px' }}
-            >
-              <Message size={13} color={langFilter === lang ? 'var(--accent)' : 'rgba(255,255,255,0.50)'} variant="Linear" />
-              {lang}
-              {langFilter === lang && <CloseCircle size={11} color="var(--accent)" variant="Linear" style={{ marginLeft: 2 }} />}
-            </button>
-          ))}
 
           {/* Phase 2.1 — Get Matched trigger */}
           <button
@@ -691,25 +646,6 @@ function SearchResults() {
                 {r.label}
               </button>
             ))}
-
-            {/* ── Open Right Now toggle ── */}
-            <button
-              onClick={() => setOpenNowFilter(p => !p)}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: '6px',
-                padding: '4px 12px', borderRadius: '100px',
-                fontSize: '11px', fontFamily: 'var(--font-inter),sans-serif',
-                cursor: 'pointer', transition: 'all 0.18s', fontWeight: openNowFilter ? 600 : 400,
-                background: openNowFilter ? 'rgba(79,142,240,0.12)' : 'rgba(255,255,255,0.03)',
-                border: `1px solid ${openNowFilter ? 'rgba(79,142,240,0.30)' : 'rgba(255,255,255,0.07)'}`,
-                color: openNowFilter ? 'var(--green-pulse)' : 'var(--text-3)',
-              }}
-            >
-              {openNowFilter
-                ? <><div className="open-pulse" style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--green-pulse)' }} /> Open right now</>
-                : <><Clock size={11} color="rgba(255,255,255,0.5)" /> Open right now</>
-              }
-            </button>
           </div>
 
           {/* Right: view toggle + print + emergency */}
@@ -935,8 +871,7 @@ function SearchResults() {
                 >
                   <ClinicCard clinic={clinic} index={i}
                     isSaved={savedIds.has(String(clinic.id))} saving={savingId === String(clinic.id)}
-                    onBookmark={toggleBookmark} openNowFilter={openNowFilter}
-                    langMatch={targetLanguage ? clinicHasLanguage(clinic, targetLanguage) : false}
+                    onBookmark={toggleBookmark}
                     matchScore={matchScores?.get(String(clinic.id))}
                   />
                 </div>

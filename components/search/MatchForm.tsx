@@ -2,15 +2,14 @@
 /**
  * Phase 2.1 — Guided Match Form
  *
- * A bottom-sheet modal that collects 3 preference questions + ZIP,
+ * A bottom-sheet modal that collects 2 preference questions + ZIP,
  * then navigates to /search with match params so the match engine
  * can sort results by relevance.
  *
  * Steps:
  *   1. What care do you need? (multi-select, 6 options)
- *   2. Preferred language? (6 options)
- *   3. Insurance situation? (4 options)
- *   4. Your ZIP code
+ *   2. Insurance situation? (4 options)
+ *   3. Your ZIP code
  */
 
 import { useState } from 'react'
@@ -37,15 +36,6 @@ const NEEDS_OPTIONS = [
   { id: 'pediatrics', label: 'Pediatrics',     icon: <Profile size={18} variant="TwoTone" />,       desc: 'Kids & teens' },
 ]
 
-const LANGUAGE_OPTIONS = [
-  { id: 'english', label: 'English',  flag: '🇺🇸' },
-  { id: 'spanish', label: 'Spanish',  flag: '🇪🇸' },
-  { id: 'chinese', label: 'Chinese',  flag: '🇨🇳' },
-  { id: 'arabic',  label: 'Arabic',   flag: '🇸🇦' },
-  { id: 'tagalog', label: 'Tagalog',  flag: '🇵🇭' },
-  { id: 'other',   label: 'Other',    flag: '🌐' },
-]
-
 const INSURANCE_OPTIONS = [
   { id: 'none',     label: 'Uninsured',         desc: 'I have no coverage',            color: '#F87171' },
   { id: 'medicaid', label: 'Medicaid / CHIP',   desc: 'Government insurance',          color: '#4F8EF0' },
@@ -55,23 +45,20 @@ const INSURANCE_OPTIONS = [
 
 const STEP_TITLES = [
   'What care do you need?',
-  'What language do you prefer?',
   'Insurance situation?',
   'Enter your ZIP code',
 ]
 const STEP_SUBTEXTS = [
   'Select all that apply. We\'ll rank clinics that offer these services higher.',
-  'We\'ll prioritize clinics with staff who speak your language.',
-  'Helps us filter to clinics that accept your coverage (or have none required).',
+  'Used to rank free, sliding-scale and health center options higher.',
   'We\'ll find the closest matched clinics to you.',
 ]
-const TOTAL_STEPS = 4
+const TOTAL_STEPS = 3
 
 export default function MatchForm({ onClose, initialZip = '' }: Props) {
   const router = useRouter()
   const [step,      setStep]      = useState(0)
   const [needs,     setNeeds]     = useState<string[]>([])
-  const [language,  setLanguage]  = useState('')
   const [insurance, setInsurance] = useState('')
   const [zip,       setZip]       = useState(initialZip)
   const [zipError,  setZipError]  = useState('')
@@ -82,9 +69,8 @@ export default function MatchForm({ onClose, initialZip = '' }: Props) {
 
   const canAdvance =
     step === 0 ? needs.length > 0 :
-    step === 1 ? !!language :
-    step === 2 ? !!insurance :
-    step === 3 ? /^\d{5}$/.test(zip.trim()) : false
+    step === 1 ? !!insurance :
+    step === 2 ? /^\d{5}$/.test(zip.trim()) : false
 
   function advance() {
     if (step < TOTAL_STEPS - 1) { setStep(s => s + 1); return }
@@ -96,7 +82,6 @@ export default function MatchForm({ onClose, initialZip = '' }: Props) {
     // Build URL with match params
     const params = new URLSearchParams({ loc: z })
     if (needs.length > 0) params.set('needs', needs.join(','))
-    if (language && language !== 'english') params.set('language', language)
     if (insurance) params.set('insurance', insurance)
     setTimeout(() => {
       router.push(`/search?${params}`)
@@ -235,31 +220,8 @@ export default function MatchForm({ onClose, initialZip = '' }: Props) {
               </div>
             )}
 
-            {/* Step 1 — Language */}
+            {/* Step 1 — Insurance */}
             {step === 1 && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '24px' }}>
-                {LANGUAGE_OPTIONS.map(o => {
-                  const sel = language === o.id
-                  return (
-                    <button
-                      key={o.id}
-                      onClick={() => setLanguage(o.id)}
-                      className={`mf-option${sel ? ' selected' : ''}`}
-                      style={{ padding: '14px 12px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}
-                    >
-                      <span style={{ fontSize: '22px', lineHeight: 1 }}>{o.flag}</span>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: sel ? 'var(--text)' : 'var(--text-2)', fontFamily: 'var(--font-inter)' }}>
-                        {o.label}
-                      </span>
-                      {sel && <span style={{ fontSize: '10px', color: 'var(--accent)' }}>✓ Selected</span>}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-
-            {/* Step 2 — Insurance */}
-            {step === 2 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
                 {INSURANCE_OPTIONS.map(o => {
                   const sel = insurance === o.id
@@ -294,7 +256,7 @@ export default function MatchForm({ onClose, initialZip = '' }: Props) {
             )}
 
             {/* Step 3 — ZIP input */}
-            {step === 3 && (
+            {step === 2 && (
               <div style={{ marginBottom: '24px' }}>
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: '12px',
@@ -342,11 +304,6 @@ export default function MatchForm({ onClose, initialZip = '' }: Props) {
                         {NEEDS_OPTIONS.find(o => o.id === n)?.label}
                       </span>
                     ))}
-                    {language && (
-                      <span style={{ fontSize: '11px', fontFamily: 'var(--font-inter)', fontWeight: 500, padding: '3px 9px', borderRadius: '100px', background: 'rgba(79,142,240,0.10)', border: '1px solid rgba(79,142,240,0.25)', color: '#4F8EF0' }}>
-                        {LANGUAGE_OPTIONS.find(o => o.id === language)?.label}
-                      </span>
-                    )}
                     {insurance && (
                       <span style={{ fontSize: '11px', fontFamily: 'var(--font-inter)', fontWeight: 500, padding: '3px 9px', borderRadius: '100px', background: 'rgba(79,142,240,0.08)', border: '1px solid rgba(79,142,240,0.22)', color: '#4F8EF0' }}>
                         {INSURANCE_OPTIONS.find(o => o.id === insurance)?.label}

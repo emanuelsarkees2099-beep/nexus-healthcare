@@ -2,14 +2,14 @@
  * AXVO Match Engine — Phase 2.1
  *
  * Pure, deterministic scoring function. No API calls.
- * Weights: distance 40% · needs 25% · language 20% · wait-time proxy 15%
+ * Weights: distance 50 · services 40 · coverage 10. Language and wait
+ * times are not scored because the clinic data does not include them.
  *
  * The breakdown is intentionally visible in the UI so users can see *why*
  * a clinic ranked highly — important for healthcare trust.
  */
 
 import type { Clinic } from '@/components/search/ClinicCard'
-import { computeEquityScore } from '@/lib/search-utils'
 
 // ─── Input / output types ─────────────────────────────────────────────────────
 
@@ -22,10 +22,9 @@ export interface MatchInput {
 export interface MatchScore {
   total: number            // 0–100
   breakdown: {
-    distance: number       // 0–40
-    needs: number          // 0–25
-    language: number       // 0–20
-    waitTime: number       // 0–15
+    distance: number       // 0–50
+    needs: number          // 0–40
+    coverage: number       // 0–10
   }
   tier: 'excellent' | 'good' | 'fair' | 'low'
   label: string
@@ -43,75 +42,40 @@ const NEED_PATTERNS: Record<string, RegExp> = {
   vision:     /vision|eye\s*care|optic|optom|ophth/i,
 }
 
-const LANGUAGE_PATTERNS: Record<string, RegExp> = {
-  spanish: /spanish|español|hispano/i,
-  chinese: /chinese|mandarin|cantonese/i,
-  arabic:  /arabic|arab/i,
-  tagalog: /tagalog|filipino/i,
-  other:   /interpret|multilingual|translation/i,
-}
-
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 
 export function computeMatchScore(clinic: Clinic, input: MatchInput): MatchScore {
-  // ── Distance (40 pts) ───────────────────────────────────────────────────────
+  // ── Distance (50 pts) ───────────────────────────────────────────────────────
   const dist = parseFloat(String(clinic.distance)) || 99
   const distScore =
-    dist <= 1  ? 40 :
-    dist <= 2  ? 35 :
-    dist <= 5  ? 28 :
-    dist <= 10 ? 20 :
-    dist <= 25 ? 12 : 5
+    dist <= 1  ? 50 :
+    dist <= 2  ? 44 :
+    dist <= 5  ? 35 :
+    dist <= 10 ? 25 :
+    dist <= 25 ? 15 : 6
 
-  // ── Needs match (25 pts) ────────────────────────────────────────────────────
+  // ── Services match (40 pts) ─────────────────────────────────────────────────
   let needsScore: number
   if (input.needs.length === 0) {
-    needsScore = 12  // no preference → partial credit
+    needsScore = 20  // no preference → partial credit
   } else {
     const text = (clinic.services ?? []).join(' ') + ' ' + clinic.name
     const matched = input.needs.filter(n => NEED_PATTERNS[n]?.test(text))
-    needsScore = Math.min(25, Math.round((matched.length / input.needs.length) * 25))
+    needsScore = Math.min(40, Math.round((matched.length / input.needs.length) * 40))
     // FQHCs are general-purpose — give them baseline credit for any need
-    if (needsScore === 0 && clinic.type === 'FQHC') needsScore = 8
+    if (needsScore === 0 && clinic.type === 'FQHC') needsScore = 12
   }
 
-  // ── Language (20 pts) ───────────────────────────────────────────────────────
-  let langScore: number
-  if (!input.language || input.language === 'english') {
-    langScore = 14  // most clinics support English — give baseline credit
-  } else {
-    const rx = LANGUAGE_PATTERNS[input.language.toLowerCase()]
-    const text = (clinic.services ?? []).join(' ')
-      + ' ' + clinic.name
-      + ' ' + (clinic.languages ?? []).join(' ')
-    if (rx && rx.test(text)) {
-      langScore = 20
-    } else if (/interpret|multilingual|translation/i.test(text)) {
-      langScore = 10  // interpreter available but specific language unconfirmed
-    } else {
-      langScore = 0
-    }
-  }
-
-  // ── Wait-time proxy via equity score (15 pts) ───────────────────────────────
-  // Higher equity score → more access-oriented → proxy for shorter effective wait
-  const { score: equityScore } = computeEquityScore(clinic)
-  const waitScore =
-    equityScore >= 5 ? 15 :
-    equityScore >= 4 ? 12 :
-    equityScore >= 3 ? 8  :
-    equityScore >= 2 ? 5  : 2
-
-  // ── Insurance alignment bonus (up to +5) ───────────────────────────────────
-  // Uninsured users should be steered toward free/sliding-scale clinics
-  let insuranceBonus = 0
+  // ── Coverage fit (10 pts) ───────────────────────────────────────────────────
+  // Uninsured users are steered toward free/sliding-scale clinics
+  let coverageScore = 0
   if (input.insurance === 'none' || !input.insurance) {
-    if (clinic.free || clinic.sliding_scale) insuranceBonus = 5
+    if (clinic.free || clinic.sliding_scale) coverageScore = 10
   } else if (input.insurance === 'medicaid' || input.insurance === 'chip') {
-    if (clinic.type === 'FQHC') insuranceBonus = 5  // FQHCs always accept Medicaid
+    if (clinic.type === 'FQHC') coverageScore = 10  // health centers accept Medicaid
   }
 
-  const total = Math.min(100, distScore + needsScore + langScore + waitScore + insuranceBonus)
+  const total = Math.min(100, distScore + needsScore + coverageScore)
 
   const tier: MatchScore['tier'] =
     total >= 80 ? 'excellent' :
@@ -127,7 +91,7 @@ export function computeMatchScore(clinic: Clinic, input: MatchInput): MatchScore
 
   return {
     total,
-    breakdown: { distance: distScore, needs: needsScore, language: langScore, waitTime: waitScore },
+    breakdown: { distance: distScore, needs: needsScore, coverage: coverageScore },
     tier,
     ...TIER_META[tier],
   }

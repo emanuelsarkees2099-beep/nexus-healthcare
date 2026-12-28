@@ -252,12 +252,11 @@ function ReviewModal({
 
 /* ── ClinicCard ──────────────────────────────────────────────── */
 export default function ClinicCard({
-  clinic, index, isSaved, saving, onBookmark, openNowFilter, langMatch, matchScore,
+  clinic, index, isSaved, saving, onBookmark, langMatch, matchScore,
 }: {
   clinic: Clinic; index: number
   isSaved: boolean; saving: boolean
   onBookmark: (c: Clinic) => void
-  openNowFilter: boolean
   langMatch?: boolean
   matchScore?: MatchScore
 }) {
@@ -324,13 +323,6 @@ export default function ClinicCard({
     }
   }, [saving, isSaved, clinic, onBookmark, toast])
 
-  /* "Open now" filter — must stay BELOW every hook. The card keeps a stable
-     key={clinic.id}, so toggling the filter re-renders this same instance
-     rather than remounting it; bailing out above the useCallbacks above would
-     drop three hooks mid-life and crash the list with
-     "Rendered fewer hooks than expected". */
-  if (openNowFilter && openStatus === false) return null
-
   return (
     <>
     {showReview && (
@@ -355,7 +347,7 @@ export default function ClinicCard({
         {matchScore && matchScore.tier !== 'low' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', flexWrap: 'wrap' }}>
             <span
-              title={`Match score: ${matchScore.total}/100 — distance: ${matchScore.breakdown.distance}/40, needs: ${matchScore.breakdown.needs}/25, language: ${matchScore.breakdown.language}/20, access: ${matchScore.breakdown.waitTime}/15`}
+              title={`Match score: ${matchScore.total}/100 — distance: ${matchScore.breakdown.distance}/50, services: ${matchScore.breakdown.needs}/40, coverage: ${matchScore.breakdown.coverage}/10`}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '5px',
                 fontSize: '11px', fontWeight: 700,
@@ -372,7 +364,7 @@ export default function ClinicCard({
             </span>
             {/* Mini breakdown dots */}
             <span style={{ fontSize: '10px', color: 'var(--text-4,rgba(255,255,255,0.2))', fontFamily: 'var(--font-inter)' }}>
-              dist · needs · lang · access
+              distance · services · coverage
             </span>
           </div>
         )}

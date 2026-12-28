@@ -151,7 +151,7 @@ try { if (localStorage.getItem('axvo_cookie_consent') === 'accepted') window.axv
             <LanguageSelector />
             <SettingsSidebar />
             <IdleTimeout />
-            <SpeedInsights />
+            {process.env.NEXT_PUBLIC_ON_VERCEL && <SpeedInsights />}
           </I18nProvider>
         </AuthProvider>
       </body>

@@ -54,7 +54,7 @@ We do not sell your data, share it with insurers, or use it for advertising.`
     title: 'Third-Party Services',
     content: `AXVO relies on these outside services. Each receives only what it needs to do its job.
 
-Vercel — hosting, plus cookieless page-view and performance measurement (Vercel Web Analytics). Vercel logs standard request data such as IP addresses. vercel.com/legal/privacy-policy
+Render — website hosting. Render logs standard request data such as IP addresses. render.com/privacy
 
 Supabase — database and optional account sign-in. Stores account data and form submissions in the U.S. supabase.com/privacy
 
@@ -169,7 +169,7 @@ export default function PrivacyPage() {
         </p>
 
         <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.28)', letterSpacing: '0.04em' }}>
-          Last updated: November 3, 2026 · Version 1.4
+          Last updated: December 28, 2026 · Version 1.5
         </p>
       </section>
 

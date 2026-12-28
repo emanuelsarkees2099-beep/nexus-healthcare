@@ -78,6 +78,9 @@ const securityHeaders = [
 let nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Vercel's analytics scripts only exist on Vercel; elsewhere they 404.
+  env: { NEXT_PUBLIC_ON_VERCEL: process.env.VERCEL ?? '' },
+
   experimental: {
     /* P4: Tree-shake icon libraries and gsap so only the named exports
        that are actually imported end up in the JS bundle. */

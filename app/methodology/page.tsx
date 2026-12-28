@@ -436,7 +436,7 @@ export default function MethodologyPage() {
           {[
             { title: 'Minimal health data', desc: 'Search queries are not saved to AXVO\'s database, and the eligibility checker runs entirely in the browser. Text typed into the symptom guide or AI chat is sent to an AI provider to generate a response and is not stored by AXVO.', color: '#4F8EF0' },
             { title: 'Outcome reports are opt-in', desc: 'Logging an outcome is voluntary. A report stores the type of care, a 1–5 rating, and an optional note — no name, date of birth, or insurance information is required.', color: '#4F8EF0' },
-            { title: 'No advertising trackers', desc: 'AXVO uses no ad networks or tracking pixels. Google Analytics and PostHog load only if a visitor accepts analytics on the cookie banner; Vercel Web Analytics is cookieless.', color: '#4F8EF0' },
+            { title: 'No advertising trackers', desc: 'AXVO uses no ad networks or tracking pixels. Google Analytics and PostHog load only if a visitor accepts analytics on the cookie banner.', color: '#4F8EF0' },
             { title: 'Clear consent', desc: 'Stories are only published with explicit consent, and anyone can ask for their submissions to be deleted. The Privacy Policy lists every outside service AXVO uses.', color: '#4F8EF0' },
           ].map(item => (
             <div key={item.title} style={{ background: `${item.color}08`, border: `1px solid ${item.color}20`, borderRadius: '14px', padding: '20px' }}>
