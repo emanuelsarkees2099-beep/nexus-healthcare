@@ -346,7 +346,6 @@ export default function ClinicCard({
         {matchScore && matchScore.tier !== 'low' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', flexWrap: 'wrap' }}>
             <span
-              title={`Match score: ${matchScore.total}/100 — distance: ${matchScore.breakdown.distance}/50, services: ${matchScore.breakdown.needs}/40, coverage: ${matchScore.breakdown.coverage}/10`}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '5px',
                 fontSize: '11px', fontWeight: 700,
@@ -359,9 +358,9 @@ export default function ClinicCard({
               }}
             >
               <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: matchScore.color, flexShrink: 0 }} />
-              {matchScore.label} · {matchScore.total}%
+              {matchScore.label}
             </span>
-            {/* Mini breakdown dots */}
+            {/* What the match is based on */}
             <span style={{ fontSize: '10px', color: 'var(--text-4,rgba(255,255,255,0.2))', fontFamily: 'var(--font-inter)' }}>
               distance · services · coverage
             </span>
