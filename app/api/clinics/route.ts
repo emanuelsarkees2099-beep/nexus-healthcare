@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getNAFCClinicsNear, type NAFCClinic } from '@/lib/nafc-clinics'
+import { lookupClinicById } from '@/lib/clinic-lookup'
 import { rateLimit } from '@/lib/rate-limit'
 import { geocodePlace } from '@/lib/us-places'
 
@@ -11,9 +12,13 @@ import { geocodePlace } from '@/lib/us-places'
 // no env vars available in CI (no .env.local) — crashing every build.
 const sbUrl    = process.env.NEXT_PUBLIC_SUPABASE_URL    ?? ''
 const sbAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
-const getSupabaseClient = () => createClient(sbUrl, sbAnonKey)
+// Shared clients: a new one per request piles up in memory.
+const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
+let anonClient: SupabaseClient | null = null
+let writerClient: SupabaseClient | null = null
+const getSupabaseClient = () => (anonClient ??= createClient(sbUrl, sbAnonKey, noSession))
 // Server-only key for cache writes, so the public key never needs write access.
-const getCacheWriter = () => createClient(sbUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || sbAnonKey)
+const getCacheWriter = () => (writerClient ??= createClient(sbUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || sbAnonKey, noSession))
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 export type AffordabilityLabel = 'likely-free' | 'low-cost' | 'standard'
@@ -1030,39 +1035,6 @@ async function cacheClinicsBg(clinics: Clinic[], source: string): Promise<void> 
       .upsert(rows, { onConflict: 'clinic_id', ignoreDuplicates: false })
   } catch {
     // Background cache — never let this block or throw
-  }
-}
-
-// ── Single clinic lookup by ID ────────────────────────────────────────────────
-async function lookupClinicById(id: string): Promise<Clinic | null> {
-  if (!sbUrl) return null
-  try {
-    // 1. Get base clinic from cache
-    const { data: cacheRow } = await getSupabaseClient()
-      .from('clinic_cache')
-      .select('clinic_data, source')
-      .eq('clinic_id', id)
-      .single()
-
-    if (!cacheRow?.clinic_data) return null
-    const clinic = cacheRow.clinic_data as Clinic
-
-    // 2. Merge any admin-approved overrides (cal_link, corrected hours, etc.)
-    const { data: override } = await getSupabaseClient()
-      .from('clinic_overrides')
-      .select('cal_link, phone, hours')
-      .eq('clinic_id', id)
-      .single()
-
-    if (override) {
-      if (override.cal_link) clinic.cal_link = override.cal_link
-      if (override.phone)    clinic.phone    = override.phone
-      if (override.hours)    clinic.hours    = override.hours
-    }
-
-    return clinic
-  } catch {
-    return null
   }
 }
 

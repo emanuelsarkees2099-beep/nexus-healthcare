@@ -7,7 +7,7 @@
  *   "Free care at [Clinic Name] — [City, State] — found on AXVO"
  */
 import type { Metadata } from 'next'
-import { INTERNAL_BASE_URL } from '@/lib/internal-url'
+import { lookupClinicById } from '@/lib/clinic-lookup'
 
 const PUBLIC_BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.axvohealth.com'
 
@@ -23,26 +23,17 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   let clinicState    = ''
   let clinicServices: string[] = []
 
-  try {
-    const res = await fetch(`${INTERNAL_BASE_URL}/api/clinics?id=${encodeURIComponent(id)}`, {
-      next: { revalidate: 3600 },
-    })
-    if (res.ok) {
-      const json = await res.json() as {
-        clinic?: { name: string; city: string; state: string; services?: string[] }
-      }
-      if (json.clinic) {
-        clinicName     = json.clinic.name
-        clinicCity     = json.clinic.city  ?? ''
-        clinicState    = json.clinic.state ?? ''
-        clinicServices = json.clinic.services ?? []
-      }
-    }
-  } catch { /* fall back to generic metadata */ }
+  const clinic = await lookupClinicById(id)
+  if (clinic) {
+    clinicName     = clinic.name
+    clinicCity     = clinic.city  ?? ''
+    clinicState    = clinic.state ?? ''
+    clinicServices = clinic.services ?? []
+  }
 
   const location = [clinicCity, clinicState].filter(Boolean).join(', ')
   const title    = `${clinicName}${location ? ` — ${location}` : ''} — AXVO`
-  const desc     = `Free${clinicServices.length ? ` ${clinicServices.slice(0, 2).join(' & ')}` : ''} care at ${clinicName}${location ? ` in ${location}` : ''}. No insurance required. Found on AXVO — the free healthcare finder.`
+  const desc     = `Free or low-cost${clinicServices.length ? ` ${clinicServices.slice(0, 2).join(' & ')}` : ''} care at ${clinicName}${location ? ` in ${location}` : ''}. Found on AXVO — the free healthcare finder.`
 
   // Per-clinic OG image via /api/og edge function
   const ogImg = `${PUBLIC_BASE}/api/og?clinic=${encodeURIComponent(clinicName)}${location ? `&city=${encodeURIComponent(location)}` : ''}`

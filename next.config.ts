@@ -79,6 +79,8 @@ let nextConfig: NextConfig = {
   reactStrictMode: true,
 
   // Vercel's analytics scripts only exist on Vercel; elsewhere they 404.
+  // The host has 512 MB of RAM: rely on the on-disk page cache instead of memory.
+  cacheMaxMemorySize: 0,
   env: { NEXT_PUBLIC_ON_VERCEL: process.env.VERCEL ?? '' },
 
   experimental: {

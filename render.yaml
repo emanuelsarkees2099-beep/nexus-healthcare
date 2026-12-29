@@ -10,12 +10,15 @@ services:
     buildCommand: npm ci && npm run build
     # Cap the heap only at runtime (free instances have 512 MB). Builds run
     # in a separate container with more memory, so they are left uncapped.
-    startCommand: node --max-old-space-size=400 node_modules/next/dist/bin/next start
+    startCommand: node --max-old-space-size=320 node_modules/next/dist/bin/next start
     healthCheckPath: /offline
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Stops the Linux memory allocator holding on to freed memory.
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       - key: NEXT_PUBLIC_APP_URL
         value: https://axvohealth.com
       # NEXT_PUBLIC_* values are baked in at build time, so they must be set
