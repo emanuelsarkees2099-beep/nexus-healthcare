@@ -4,7 +4,7 @@
  * All logic is deterministic and stateless — no API calls, no DB reads.
  * Runs in the browser (dashboard) and during onboarding completion.
  *
- * FPL source: 2025 Federal Poverty Guidelines (HHS, Jan 2025)
+ * FPL source: 2026 Federal Poverty Guidelines (HHS)
  * https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines
  */
 
@@ -39,24 +39,24 @@ export interface ProgramResult {
   fplPercent: number | null
 }
 
-// ─── Federal Poverty Level (contiguous US, 2025) ─────────────────────────────
+// ─── Federal Poverty Level (contiguous US, 2026) ─────────────────────────────
 
-const FPL_2025: Record<number, number> = {
-  1: 15060,
-  2: 20440,
-  3: 25820,
-  4: 31200,
-  5: 36580,
-  6: 41960,
-  7: 47340,
-  8: 52720,
+const FPL_2026: Record<number, number> = {
+  1: 15960,
+  2: 21640,
+  3: 27320,
+  4: 33000,
+  5: 38680,
+  6: 44360,
+  7: 50040,
+  8: 55720,
 }
-const FPL_PER_ADDITIONAL = 5380
+const FPL_PER_ADDITIONAL = 5680
 
 function getFpl(size: number): number {
   const clamped = Math.max(1, size)
-  if (clamped <= 8) return FPL_2025[clamped]
-  return FPL_2025[8] + (clamped - 8) * FPL_PER_ADDITIONAL
+  if (clamped <= 8) return FPL_2026[clamped]
+  return FPL_2026[8] + (clamped - 8) * FPL_PER_ADDITIONAL
 }
 
 // Conservative mid-point estimates for each bracket
@@ -141,7 +141,7 @@ export function computeEligibility(input: EligibilityInput): ProgramResult[] {
       id: 'chip',
       name: 'CHIP',
       confidence: fpl !== null && fpl <= 150 ? 'likely' : 'possible',
-      valueLabel: '$0–$35/month',
+      valueLabel: 'Free or low cost',
       description:
         'Low-cost or free coverage for children in your household, in every US state.',
       href: '/programs?filter=chip',
@@ -152,18 +152,15 @@ export function computeEligibility(input: EligibilityInput): ProgramResult[] {
   }
 
   // ── 3. ACA Marketplace Subsidies ─────────────────────────────────────────
-  // 100–400% FPL and not Medicaid-eligible; 2021 ARP removed upper cap
-  if (fpl !== null && fpl >= 100 && fpl > 138) {
-    const saving =
-      fpl <= 200 ? '$200–$600/month saved' :
-      fpl <= 300 ? '$75–$250/month saved' : '$30–$100/month saved'
+  // Above the Medicaid line and up to 400% FPL
+  if (fpl !== null && fpl > 138 && fpl <= 400) {
     results.push({
       id: 'aca',
       name: 'ACA Marketplace',
       confidence: fpl <= 300 ? 'likely' : 'possible',
-      valueLabel: saving,
+      valueLabel: 'Lower premiums',
       description:
-        'Subsidized health insurance. Monthly premiums capped at a percentage of your income.',
+        'Subsidized health insurance. The amount you save depends on your income and where you live.',
       href: '/programs?filter=aca',
       accentColor: '#4F8EF0',
       badgeLabel: 'Premium subsidy',
@@ -177,9 +174,9 @@ export function computeEligibility(input: EligibilityInput): ProgramResult[] {
     id: 'hrsa',
     name: 'HRSA Health Centers',
     confidence: 'likely',
-    valueLabel: '$0–$40/visit',
+    valueLabel: 'Sliding scale',
     description:
-      '12,000+ federally funded clinics. Required by federal law to see every patient.',
+      'Federally funded health centers must see patients regardless of ability to pay.',
     href: '/search',
     accentColor: '#A78BFA',
     badgeLabel: 'Near you',
@@ -193,9 +190,9 @@ export function computeEligibility(input: EligibilityInput): ProgramResult[] {
       id: '340b',
       name: '340B Drug Savings',
       confidence: 'likely',
-      valueLabel: 'Up to 85% off',
+      valueLabel: 'Lower drug prices',
       description:
-        'Deep prescription discounts at HRSA-covered clinics. No separate enrollment required.',
+        'Some health centers offer discounted prescriptions through the federal 340B program. Ask the clinic.',
       href: '/medications',
       accentColor: '#F59E0B',
       badgeLabel: 'Rx savings',
@@ -209,7 +206,7 @@ export function computeEligibility(input: EligibilityInput): ProgramResult[] {
       id: 'samhsa',
       name: 'SAMHSA Programs',
       confidence: fpl !== null && fpl <= 200 ? 'likely' : 'possible',
-      valueLabel: 'Free – $20/session',
+      valueLabel: 'Income-based',
       description:
         'Federally funded mental health and substance use treatment — income-based cost.',
       href: '/programs?filter=mental-health',

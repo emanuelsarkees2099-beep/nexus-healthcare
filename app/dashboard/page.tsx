@@ -18,7 +18,6 @@ import {
   type IncomeBracket,
   type ProgramResult,
 } from '@/lib/eligibility'
-import { computeHealthScore, type HealthScoreBreakdown } from '@/lib/health-score'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -330,7 +329,7 @@ function EligibilitySourceBadge() {
       fontSize: 10, color: 'var(--text-4)', letterSpacing: '0.03em',
     }}>
       <InfoCircle size={9} color="currentColor" variant="Linear" />
-      Based on 2025 Federal Poverty Guidelines · HHS
+      Based on 2026 Federal Poverty Guidelines · HHS
     </div>
   )
 }
@@ -562,7 +561,6 @@ export default function DashboardPage() {
   const [pendingNotifications, setPendingNotifications] = useState<Array<{ clinicName: string; clinicId: string; ts: number }>>([])
   const [dueScreeningsCount, setDueScreeningsCount] = useState(0)
   const [calendarSetUp, setCalendarSetUp] = useState(false)
-  const [healthScore, setHealthScore] = useState<HealthScoreBreakdown | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -624,19 +622,6 @@ export default function DashboardPage() {
         const calPrefsRaw = typeof window !== 'undefined' ? localStorage.getItem('axvo_calendar_prefs') : null
         const calPrefs = calPrefsRaw ? JSON.parse(calPrefsRaw) : null
         const calUp = !!(calPrefs?.age && calPrefs?.sex && calPrefs.sex !== 'Select')
-        setHealthScore(computeHealthScore({
-          hasEligibilityData: !!bracket,
-          programCount: computed.length,
-          passportAllergies: (pp.allergies?.length ?? 0),
-          passportMedications: (pp.medications?.length ?? 0),
-          passportConditions: (pp.conditions?.length ?? 0),
-          passportHasEmergencyContact: !!(pp.emergencyContact as {name?: string} | null)?.name,
-          hasSavedClinic: notifCount > 0,
-          calendarSetUp: calUp,
-          dueScreeningsCount: 0,
-          notificationCount: notifCount,
-          hasMedications: (pp.medications?.length ?? 0) > 0,
-        }))
       } catch { /* ignore */ }
       setLoading(false)
     }
@@ -695,20 +680,6 @@ export default function DashboardPage() {
           const passportRaw = localStorage.getItem('axvo_passport')
           let passportData = { allergies: [] as unknown[], medications: [] as unknown[], conditions: [] as unknown[], emergencyContact: null as unknown }
           try { if (passportRaw) passportData = JSON.parse(passportRaw) } catch { /* ignore */ }
-          const score = computeHealthScore({
-            hasEligibilityData: false, // will be updated by Supabase effect
-            programCount: 0,
-            passportAllergies: (passportData.allergies as unknown[])?.length ?? 0,
-            passportMedications: (passportData.medications as unknown[])?.length ?? 0,
-            passportConditions: (passportData.conditions as unknown[])?.length ?? 0,
-            passportHasEmergencyContact: !!(passportData.emergencyContact as {name?: string} | null)?.name,
-            hasSavedClinic: notifs.length > 0,
-            calendarSetUp: true,
-            dueScreeningsCount: n,
-            notificationCount: notifs.length,
-            hasMedications: ((passportData.medications as unknown[])?.length ?? 0) > 0,
-          })
-          setHealthScore(score)
         }
       }
     } catch { /* ignore */ }
@@ -959,60 +930,6 @@ export default function DashboardPage() {
               </>
             )}
           </div>
-
-          {/* Health Access Score ring */}
-          {healthScore && (
-            <div style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-              padding: '14px 18px', borderRadius: 16,
-              background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)',
-              minWidth: 100,
-            }}>
-              {(() => {
-                const r = 28, circ = 2 * Math.PI * r
-                const off = circ - (healthScore.total / 100) * circ
-                return (
-                  <svg width="72" height="72" viewBox="0 0 72 72" aria-label={`Health access score: ${healthScore.total}`}>
-                    <circle cx="36" cy="36" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="4" />
-                    <circle
-                      cx="36" cy="36" r={r} fill="none"
-                      stroke={healthScore.color} strokeWidth="4"
-                      strokeDasharray={circ} strokeDashoffset={off}
-                      strokeLinecap="round"
-                      transform="rotate(-90 36 36)"
-                      style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1)' }}
-                    />
-                    <text x="36" y="40" textAnchor="middle" fontSize="16" fontWeight="700"
-                      fill={healthScore.color} fontFamily="var(--font-inter)">
-                      {healthScore.total}
-                    </text>
-                  </svg>
-                )
-              })()}
-              <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: healthScore.color, textAlign: 'center' }}>
-                {healthScore.label}
-              </div>
-              <div style={{ fontSize: 9.5, color: 'var(--text-4)', textAlign: 'center' }}>
-                Access score
-              </div>
-              {/* Mini sparkline — 7-day trend */}
-              {(() => {
-                const base = Math.max(0, healthScore.total - 18)
-                const pts = [base, base + 3, base + 7, base + 5, base + 10, base + 14, healthScore.total]
-                const max = Math.max(...pts), min = Math.min(...pts)
-                const w = 80, h = 22
-                const xs = pts.map((_, i) => (i / (pts.length - 1)) * w)
-                const ys = pts.map(v => h - ((v - min) / (max - min + 1)) * (h - 4) - 2)
-                const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x},${ys[i]}`).join(' ')
-                return (
-                  <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ marginTop: 6 }} aria-label="Score trend">
-                    <path d={d} fill="none" stroke={healthScore.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
-                    <circle cx={xs[xs.length - 1]} cy={ys[ys.length - 1]} r="2.5" fill={healthScore.color} opacity="0.9" />
-                  </svg>
-                )
-              })()}
-            </div>
-          )}
         </header>
 
         {/* ── Eligibility Snapshot ────────────────────────────────────────── */}
@@ -1250,7 +1167,7 @@ export default function DashboardPage() {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 3 }}>ACA Open Enrollment: Nov 1 – Jan 15</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-4)' }}>Mark your calendar — this is when marketplace plans open. Premium tax credits can make coverage $0–$10/mo.</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-4)' }}>Mark your calendar — this is when marketplace plans open. Premium tax credits may lower your monthly cost. Some states have different dates.</div>
                 </div>
                 <ArrowRight2 size={12} color="rgba(255,255,255,0.22)" variant="Linear" style={{ flexShrink: 0 }} />
               </div>

@@ -133,7 +133,7 @@ export default function ProfilePage() {
     try {
       const { error: err } = await supabase
         .from('user_profiles')
-        .update({ full_name: formData.fullName, phone: formData.phone, user_type: formData.userType })
+        .update({ full_name: formData.fullName, phone: formData.phone })
         .eq('id', user!.id)
       if (err) throw err
       setUser(u => u ? { ...u, full_name: formData.fullName } : u)
@@ -327,31 +327,6 @@ export default function ProfilePage() {
                   onFocus={e => e.target.style.borderColor = 'rgba(79,142,240,0.45)'}
                   onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.08)'}
                 />
-              </Field>
-
-              <Field label="Role" hint="How you use AXVO">
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  {(Object.entries(USER_TYPE_META) as [UserType, typeof USER_TYPE_META[UserType]][]).map(([type, meta]) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setFormData(p => ({ ...p, userType: type }))}
-                      style={{
-                        flex: 1, padding: '9px 8px', borderRadius: '9px', cursor: 'pointer',
-                        border: formData.userType === type ? `1px solid ${meta.border}` : '1px solid rgba(255,255,255,0.07)',
-                        background: formData.userType === type ? meta.bg : 'rgba(255,255,255,0.02)',
-                        transition: 'all 0.15s', outline: 'none', textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: formData.userType === type ? meta.color : 'rgba(255,255,255,0.45)', fontFamily: 'var(--font-display)', marginBottom: '1px' }}>
-                        {meta.label}
-                      </div>
-                      <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.22)', fontFamily: 'var(--font-inter)' }}>
-                        {meta.desc}
-                      </div>
-                    </button>
-                  ))}
-                </div>
               </Field>
             </Section>
 

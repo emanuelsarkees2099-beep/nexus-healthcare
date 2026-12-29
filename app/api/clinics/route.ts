@@ -12,6 +12,8 @@ import { geocodePlace } from '@/lib/us-places'
 const sbUrl    = process.env.NEXT_PUBLIC_SUPABASE_URL    ?? ''
 const sbAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
 const getSupabaseClient = () => createClient(sbUrl, sbAnonKey)
+// Server-only key for cache writes, so the public key never needs write access.
+const getCacheWriter = () => createClient(sbUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || sbAnonKey)
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 export type AffordabilityLabel = 'likely-free' | 'low-cost' | 'standard'
@@ -1023,7 +1025,7 @@ async function cacheClinicsBg(clinics: Clinic[], source: string): Promise<void> 
       clinic_data: c as unknown as Record<string, unknown>,
       source,
     }))
-    await getSupabaseClient()
+    await getCacheWriter()
       .from('clinic_cache')
       .upsert(rows, { onConflict: 'clinic_id', ignoreDuplicates: false })
   } catch {
