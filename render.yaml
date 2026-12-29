@@ -17,7 +17,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_APP_URL
-        value: https://www.axvohealth.com
+        value: https://axvohealth.com
       # NEXT_PUBLIC_* values are baked in at build time, so they must be set
       # before the first deploy.
       - key: NEXT_PUBLIC_SUPABASE_URL

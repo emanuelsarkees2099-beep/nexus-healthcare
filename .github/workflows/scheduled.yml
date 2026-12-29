@@ -27,8 +27,8 @@ on:
         required: false
 
 env:
-  # The Render address. Change to the custom domain once DNS points at Render.
-  SITE_URL: https://axvo-health.onrender.com
+  # Must be the primary host: www redirects here, and curl does not follow.
+  SITE_URL: https://axvohealth.com
 
 jobs:
   run:
